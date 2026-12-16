@@ -14,7 +14,7 @@ A two-sided student living marketplace connecting international and exchange stu
 - **Database & ORM:** PostgreSQL + Prisma ORM (with `FOR UPDATE` locking + PostgreSQL `EXCLUDE USING gist` concurrency protection)
 - **Testing:** Vitest, Testing Library, Playwright
 
-## Local Development
+## Local Development 
 ```bash
 pnpm install
 cp .env.example .env
