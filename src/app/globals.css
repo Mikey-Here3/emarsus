@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Kwartier — Editorial Engineering & Swiss Grid Palette */
+  --color-primary: #e63946;
+  --color-primary-hover: #c92a37;
+  --color-secondary: #4b5563;
+  --color-tertiary: #cbd5e1;
+  --color-neutral: #ffffff;
+  --color-surface: #eef3f8;
+  --color-canvas: #f7f9fb;
+  --color-obsidian: #0b0f14;
+  --color-on-surface: #0b0f14;
+  --color-muted: #64748b;
+  --color-outline: #dce2ea;
+  --color-info: #e6f0f8;
+  --color-sage: #e6f0f8;
+  --color-error: #dc2626;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+
+  /* Semantic aliases */
+  --color-brand-navy: #0b0f14;
+  --color-brand-navy-hover: #1e293b;
+  --color-surface-canvas: #f7f9fb;
+  --color-surface-card: #ffffff;
+  --color-accent-sage: #e6f0f8;
+  --color-accent-sage-ink: #0b0f14;
+  --color-accent-sand: #eef3f8;
+  --color-ink-primary: #0b0f14;
+  --color-ink-secondary: #4b5563;
+  --color-border-subtle: #dce2ea;
+  --color-status-success: #15803d;
+  --color-status-warning: #b45309;
+  --color-status-danger: #dc2626;
+  --color-status-info: #1d4ed8;
+
+  /* 4-Font Typography System: Manrope + Inter + DM Serif Display + IBM Plex Mono */
+  --font-heading: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-dm-serif), Georgia, serif;
+  --font-mono: var(--font-ibm-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-on-surface);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.03em;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-tech {
+  font-family: var(--font-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle Swiss Architectural Hairline Grid Backgrounds */
+.swiss-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(11, 15, 20, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 15, 20, 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.swiss-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Infinite Marquee */
+@keyframes kwartier-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: kwartier-marquee 34s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Light Sweep Effect for Primary CTAs */
+.light-sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.light-sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.36) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-20deg);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.light-sweep:hover::after {
+  transform: translateX(280%) skewX(-20deg);
+}
+
+.hero-editorial-bg {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(230, 240, 248, 0.95) 0%, rgba(247, 249, 251, 0) 52%),
+    radial-gradient(circle at 88% 12%, rgba(230, 57, 70, 0.06) 0%, rgba(247, 249, 251, 0) 44%),
+    #f7f9fb;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

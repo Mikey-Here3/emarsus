@@ -1,0 +1,599 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum UserRole {
+  STUDENT
+  LANDLORD
+  MODERATOR
+  SUPPORT
+  FINANCE
+  SUPER_ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum VerificationTokenType {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+}
+
+enum ProviderType {
+  INDIVIDUAL
+  COMPANY
+}
+
+enum VerificationStatus {
+  UNSUBMITTED
+  PENDING
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+}
+
+enum PropertyType {
+  PRIVATE_ROOM
+  SHARED_ROOM
+  STUDIO
+  APARTMENT
+  STUDENT_RESIDENCE
+}
+
+enum PropertyStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum ListingStatus {
+  DRAFT
+  SUBMITTED
+  IN_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  PUBLISHED
+  REJECTED
+  SUSPENDED
+}
+
+enum ImageModerationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AvailabilityBlockReason {
+  MANUAL_BLOCK
+  MAINTENANCE
+}
+
+enum PricingModel {
+  PER_NIGHT
+  PER_MONTH
+  FIXED_STAY
+}
+
+enum Currency {
+  PLN
+  EUR
+}
+
+enum BookingStatus {
+  REQUESTED
+  PENDING_HOST
+  RESERVED_PENDING_PAYMENT
+  CONFIRMED
+  REJECTED
+  CANCELLED
+  EXPIRED
+  COMPLETED
+}
+
+enum PaymentProvider {
+  SANDBOX
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+enum ModerationDecision {
+  APPROVED
+  CHANGES_REQUESTED
+  REJECTED
+  SUSPENDED
+  REINSTATED
+}
+
+enum SupportCaseStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum EmailDeliveryStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+// ============================================================================
+// USERS, AUTH & PROFILES
+// ============================================================================
+
+model User {
+  id                String     @id @default(cuid())
+  email             String     @unique
+  passwordHash      String
+  fullName          String
+  role              UserRole   @default(STUDENT)
+  status            UserStatus @default(ACTIVE)
+  emailVerifiedAt   DateTime?
+  preferredCurrency Currency   @default(PLN)
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  studentProfile     StudentProfile?
+  landlordProfile    LandlordProfile?
+  sessions           Session[]
+  verificationTokens VerificationToken[]
+  properties         Property[]
+  studentBookings    Booking[]           @relation("StudentBookings")
+  landlordBookings   Booking[]           @relation("LandlordBookings")
+  bookingEvents      BookingEvent[]
+  savedListings      SavedListing[]
+  notifications      Notification[]
+  supportCases       SupportCase[]       @relation("ReporterCases")
+  assignedCases      SupportCase[]       @relation("AssignedCases")
+  moderationReviews  ModerationReview[]
+  verificationReviews VerificationRecord[]
+  auditLogs          AuditLog[]
+  availabilityBlocks AvailabilityBlock[]
+  updatedSettings    PlatformSetting[]
+
+  @@index([role, status])
+}
+
+model Session {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, expiresAt])
+}
+
+model VerificationToken {
+  id        String                @id @default(cuid())
+  userId    String
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      VerificationTokenType
+  tokenHash String                @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime              @default(now())
+
+  @@index([userId, type])
+}
+
+model StudentProfile {
+  id              String    @id @default(cuid())
+  userId          String    @unique
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phone           String?
+  university      String?
+  exchangeProgram String?
+  nationality     String?
+  studyStartDate  DateTime? @db.Date
+  studyEndDate    DateTime? @db.Date
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model LandlordProfile {
+  id                 String             @id @default(cuid())
+  userId             String             @unique
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  providerType       ProviderType       @default(INDIVIDUAL)
+  displayName        String
+  legalName          String?
+  phone              String?
+  operatingCity      String             @default("Warsaw")
+  bio                String?
+  verificationStatus VerificationStatus @default(UNSUBMITTED)
+  verifiedAt         DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  verificationRecords VerificationRecord[]
+
+  @@index([verificationStatus])
+}
+
+model VerificationRecord {
+  id                  String             @id @default(cuid())
+  landlordProfileId   String
+  landlordProfile     LandlordProfile    @relation(fields: [landlordProfileId], references: [id], onDelete: Cascade)
+  status              VerificationStatus
+  // Private S3 storage keys only (never passport/PESEL in MVP per NFR-021)
+  evidenceStorageKeys Json               @default("[]")
+  reviewerId          String?
+  reviewer            User?              @relation(fields: [reviewerId], references: [id], onDelete: SetNull)
+  decisionReason      String?
+  createdAt           DateTime           @default(now())
+
+  @@index([landlordProfileId, createdAt])
+}
+
+// ============================================================================
+// PROPERTIES, UNITS, LISTINGS & MEDIA
+// ============================================================================
+
+model Property {
+  id                   String         @id @default(cuid())
+  landlordId           String
+  landlord             User           @relation(fields: [landlordId], references: [id], onDelete: Cascade)
+  title                String
+  propertyType         PropertyType
+  description          String
+  city                 String         @default("Warsaw")
+  district             String
+  timezone             String         @default("Europe/Warsaw")
+  // Strictly excluded from public DTOs (FR-009 / NFR-020)
+  streetAddressPrivate String
+  postalCode           String
+  publicAreaSummary    String
+  accessibilityInfo    String?
+  checkInOutRules      String?
+  houseRules           Json           @default("{}")
+  status               PropertyStatus @default(DRAFT)
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  units     Unit[]
+  listings  Listing[]
+  amenities PropertyAmenity[]
+
+  @@index([landlordId])
+  @@index([city, district])
+}
+
+model Unit {
+  id            String   @id @default(cuid())
+  propertyId    String
+  property      Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  inventoryCode String
+  name          String
+  unitType      String
+  maxGuests     Int      @default(1)
+  bedrooms      Int      @default(1)
+  bathrooms     Int      @default(1)
+  sizeSqm       Int?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  listings           Listing[]
+  availabilityBlocks AvailabilityBlock[]
+  pricingRules       PricingRule[]
+  bookings           Booking[]
+
+  @@unique([propertyId, inventoryCode])
+  @@index([propertyId, isActive])
+}
+
+model Listing {
+  id          String        @id @default(cuid())
+  propertyId  String
+  property    Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  unitId      String?
+  unit        Unit?         @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  slug        String        @unique
+  headline    String
+  summary     String
+  status      ListingStatus @default(DRAFT)
+  featured    Boolean       @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  images            ListingImage[]
+  bookings          Booking[]
+  savedBy           SavedListing[]
+  moderationReviews ModerationReview[]
+
+  @@index([status, featured])
+  @@index([propertyId])
+}
+
+model ListingImage {
+  id               String                @id @default(cuid())
+  listingId        String
+  listing          Listing               @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  storageKey       String
+  url              String
+  altText          String
+  sortOrder        Int                   @default(0)
+  isPrimary        Boolean               @default(false)
+  moderationStatus ImageModerationStatus @default(PENDING)
+  createdAt        DateTime              @default(now())
+
+  @@index([listingId, sortOrder])
+}
+
+model Amenity {
+  id         String            @id @default(cuid())
+  code       String            @unique
+  label      String
+  category   String
+  properties PropertyAmenity[]
+}
+
+model PropertyAmenity {
+  propertyId String
+  amenityId  String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  amenity    Amenity  @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@id([propertyId, amenityId])
+}
+
+// ============================================================================
+// AVAILABILITY & PRICING
+// ============================================================================
+
+model AvailabilityBlock {
+  id          String                  @id @default(cuid())
+  unitId      String
+  unit        Unit                    @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  startDate   DateTime                @db.Date
+  endDate     DateTime                @db.Date
+  reason      AvailabilityBlockReason @default(MANUAL_BLOCK)
+  note        String?
+  createdById String
+  createdBy   User                    @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt   DateTime                @default(now())
+
+  @@index([unitId, startDate, endDate])
+}
+
+model PricingRule {
+  id                    String       @id @default(cuid())
+  unitId                String
+  unit                  Unit         @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  pricingModel          PricingModel @default(PER_MONTH)
+  currency              Currency     @default(PLN)
+  baseAmountMinor       Int
+  depositMinor          Int          @default(0)
+  utilitiesMinor        Int          @default(0)
+  mandatoryChargesMinor Int          @default(0)
+  minStayDays           Int          @default(30)
+  maxStayDays           Int?
+  isActive              Boolean      @default(true)
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  @@index([unitId, isActive])
+}
+
+// ============================================================================
+// BOOKING ENGINE & SANDBOX PAYMENTS
+// ============================================================================
+
+model Booking {
+  id                 String        @id @default(cuid())
+  bookingCode        String        @unique
+  unitId             String
+  unit               Unit          @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  listingId          String
+  listing            Listing       @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  studentId          String
+  student            User          @relation("StudentBookings", fields: [studentId], references: [id], onDelete: Restrict)
+  landlordId         String
+  landlord           User          @relation("LandlordBookings", fields: [landlordId], references: [id], onDelete: Restrict)
+  // Half-open interval [checkIn, checkOut)
+  checkIn            DateTime      @db.Date
+  checkOut           DateTime      @db.Date
+  guests             Int           @default(1)
+  status             BookingStatus @default(REQUESTED)
+  holdExpiresAt      DateTime?
+  studentNote        String?
+  landlordResponse   String?
+  cancellationReason String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  priceSnapshot BookingPriceSnapshot?
+  events        BookingEvent[]
+  payments      Payment[]
+  supportCases  SupportCase[]
+
+  @@index([unitId, status, checkIn, checkOut])
+  @@index([studentId, status])
+  @@index([landlordId, status])
+  @@index([status, holdExpiresAt])
+}
+
+model BookingPriceSnapshot {
+  id                    String       @id @default(cuid())
+  bookingId             String       @unique
+  booking               Booking      @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  currency              Currency
+  pricingModel          PricingModel
+  nights                Int
+  baseRentMinor         Int
+  utilitiesMinor        Int
+  mandatoryChargesMinor Int
+  depositMinor          Int
+  // Gated at 0 until commercial commission policy is approved
+  platformFeeMinor      Int          @default(0)
+  estimatedTotalMinor   Int
+  calculationMeta       Json         @default("{}")
+  createdAt             DateTime     @default(now())
+}
+
+model BookingEvent {
+  id         String         @id @default(cuid())
+  bookingId  String
+  booking    Booking        @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  actorId    String?
+  actor      User?          @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  fromStatus BookingStatus?
+  toStatus   BookingStatus
+  reason     String?
+  metadata   Json           @default("{}")
+  createdAt  DateTime       @default(now())
+
+  @@index([bookingId, createdAt])
+}
+
+model Payment {
+  id             String          @id @default(cuid())
+  bookingId      String
+  booking        Booking         @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  provider       PaymentProvider @default(SANDBOX)
+  idempotencyKey String          @unique
+  status         PaymentStatus   @default(PENDING)
+  amountMinor    Int
+  currency       Currency
+  providerRef    String?
+  confirmedAt    DateTime?
+  createdAt      DateTime        @default(now())
+
+  @@index([bookingId])
+}
+
+// ============================================================================
+// MODERATION, SAVED, NOTIFICATIONS, SUPPORT, AUDIT & SETTINGS
+// ============================================================================
+
+model SavedListing {
+  userId    String
+  listingId String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, listingId])
+}
+
+model ModerationReview {
+  id         String             @id @default(cuid())
+  listingId  String
+  listing    Listing            @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reviewerId String
+  reviewer   User               @relation(fields: [reviewerId], references: [id], onDelete: Restrict)
+  decision   ModerationDecision
+  reason     String
+  createdAt  DateTime           @default(now())
+
+  @@index([listingId, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String
+  linkUrl   String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt, createdAt])
+}
+
+model SupportCase {
+  id             String            @id @default(cuid())
+  caseNumber     String            @unique
+  userId         String
+  user           User              @relation("ReporterCases", fields: [userId], references: [id], onDelete: Restrict)
+  bookingId      String?
+  booking        Booking?          @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  category       String
+  subject        String
+  description    String
+  status         SupportCaseStatus @default(OPEN)
+  assignedToId   String?
+  assignedTo     User?             @relation("AssignedCases", fields: [assignedToId], references: [id], onDelete: SetNull)
+  resolutionNote String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([userId, status])
+  @@index([status, createdAt])
+}
+
+model ContactInquiry {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  role      String
+  subject   String
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorRole  String
+  action     String
+  entityType String
+  entityId   String
+  reason     String?
+  beforeJson Json?
+  afterJson  Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+}
+
+model EmailLog {
+  id          String              @id @default(cuid())
+  toEmail     String
+  template    String
+  subject     String
+  payloadJson Json                @default("{}")
+  status      EmailDeliveryStatus @default(QUEUED)
+  attempts    Int                 @default(0)
+  lastError   String?
+  sentAt      DateTime?
+  createdAt   DateTime            @default(now())
+
+  @@index([status, createdAt])
+}
+
+model PlatformSetting {
+  key         String   @id
+  valueJson   Json
+  updatedById String?
+  updatedBy   User?    @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedAt   DateTime @updatedAt
+}
