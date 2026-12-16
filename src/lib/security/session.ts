@@ -83,36 +83,40 @@ export async function getCurrentSessionUser(): Promise<AuthenticatedUser | null>
     return demoUser;
   }
 
-  if (isDevDemoAuthActive()) {
+  if (isDevDemoAuthActive() || !process.env.DATABASE_URL) {
     return null;
   }
 
-  const tokenHash = hashToken(rawToken);
-  const session = await prisma.session.findUnique({
-    where: { tokenHash },
-    include: {
-      user: {
-        select: {
-          id: true,
-          email: true,
-          fullName: true,
-          role: true,
-          status: true,
-          emailVerifiedAt: true,
+  try {
+    const tokenHash = hashToken(rawToken);
+    const session = await prisma.session.findUnique({
+      where: { tokenHash },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            fullName: true,
+            role: true,
+            status: true,
+            emailVerifiedAt: true,
+          },
         },
       },
-    },
-  });
+    });
 
-  if (!session || session.revokedAt || session.expiresAt <= new Date()) {
+    if (!session || session.revokedAt || session.expiresAt <= new Date()) {
+      return null;
+    }
+
+    if (session.user.status !== 'ACTIVE') {
+      return null;
+    }
+
+    return session.user;
+  } catch {
     return null;
   }
-
-  if (session.user.status !== 'ACTIVE') {
-    return null;
-  }
-
-  return session.user;
 }
 
 export async function revokeCurrentSession(): Promise<void> {

@@ -106,7 +106,7 @@ export const PublicListingService = {
     const page = Math.max(1, params.page ?? 1);
     const pageSize = Math.min(24, Math.max(1, params.pageSize ?? 9));
 
-    if (!process.env.DATABASE_URL && process.env.NODE_ENV !== 'production') {
+    if (!process.env.DATABASE_URL) {
       const paged = filterAndSortInMemory(DEMO_SEED_LISTINGS, { ...params, page, pageSize });
       return { ...paged, source: 'demo-seed-fallback' };
     }
@@ -282,13 +282,9 @@ export const PublicListingService = {
       const paged = filterAndSortInMemory(mapped, { ...params, page, pageSize });
       return { ...paged, source: 'database' };
     } catch (err) {
-      if (process.env.NODE_ENV === 'production') {
-        logger.error('Database query failed in production searchPublished', {
-          error: err instanceof Error ? err.message : String(err),
-        });
-        throw err;
-      }
-      logger.warn('PostgreSQL unavailable in local dev; serving tagged DEMO_SEED_LISTINGS fallback');
+      logger.warn('PostgreSQL unavailable; serving tagged DEMO_SEED_LISTINGS fallback', {
+        error: err instanceof Error ? err.message : String(err),
+      });
       const paged = filterAndSortInMemory(DEMO_SEED_LISTINGS, { ...params, page, pageSize });
       return { ...paged, source: 'demo-seed-fallback' };
     }
