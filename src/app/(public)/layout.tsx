@@ -16,7 +16,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
     : null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-neutral">
+    <div className="flex min-h-screen flex-col bg-[#FAF8F3]">
       <PublicHeader currentUser={currentUser} />
       <main id="main-content" className="flex-1">
         {children}

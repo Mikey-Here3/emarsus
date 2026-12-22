@@ -431,7 +431,7 @@ export function PropertyDetailClient({
                 Booking requests can be cancelled freely before landlord acceptance. Once confirmed,
                 cancellation windows and refund eligibility follow the{' '}
                 <Link href="/legal/cancellation" className="font-medium text-on-surface underline">
-                  Kwartier Cancellation Policy
+                  ErasmusHousing Cancellation Policy
                 </Link>
                 .
               </p>
@@ -809,7 +809,7 @@ export function PropertyDetailClient({
               </button>
             </div>
             <p className="mt-3 text-[14px] leading-relaxed text-secondary">
-              This landlord passed Kwartier’s manual operations check: contact details, property
+              This landlord passed ErasmusHousing’s manual operations check: contact details, property
               management declaration, photos, and pricing terms were verified prior to publication.
             </p>
             <div className="mt-5">

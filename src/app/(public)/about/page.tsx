@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Building2, Clock, Mail, MapPin, Phone, ShieldCheck, Users } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { ArrowRight, Building2, Clock, Mail, MapPin, Phone, ShieldCheck, Users } from 'lucide-react';
+import { CornerDetails } from '@/components/motion/ux-interactions';
 import { Card, Container } from '@/components/ui/card';
 
 export const metadata: Metadata = {
-  title: 'About Kwartier — Company Details & Mission',
+  title: 'About ErasmusHousing — Company Details & Mission',
   description:
-    'Learn about Kwartier’s Warsaw-first student accommodation marketplace, our moderation team, and company details.',
+    'Learn about ErasmusHousing.org’s Warsaw-first student accommodation marketplace, student community, and moderation team.',
 };
 
 const TEAM = [
@@ -20,7 +19,7 @@ const TEAM = [
   {
     name: 'Jakub Kamiński',
     role: 'Co-Founder & Platform Architecture',
-    bio: 'Leads Kwartier’s unit-level availability engine, privacy-first verification boundaries, and transparent PLN/EUR pricing snapshots.',
+    bio: 'Leads ErasmusHousing’s unit-level availability engine, privacy-first verification boundaries, and transparent EUR/PLN pricing snapshots.',
   },
   {
     name: 'Zofia Wróbel',
@@ -31,23 +30,25 @@ const TEAM = [
 
 export default function AboutPage() {
   return (
-    <div className="py-14 sm:py-20">
-      <Container className="max-w-5xl space-y-14">
-        {/* Hero */}
-        <div className="max-w-3xl">
-          <Badge variant="info">Warsaw-First Launch · Poland</Badge>
-          <h1 className="mt-4 font-heading text-[36px] font-semibold leading-[1.08] text-on-surface sm:text-[50px]">
-            Built for international students{' '}
-            <span className="font-editorial font-normal italic text-primary">
-              arriving in Warsaw
+    <div className="bg-[#FAF8F3] py-12 sm:py-16">
+      <Container className="max-w-5xl space-y-12">
+        {/* Top Sky-Blue Editorial Hero */}
+        <div className="relative overflow-hidden rounded-[26px] border border-[#D4E2F4] bg-[#EBF2FB] p-8 sm:p-12">
+          <CornerDetails />
+          <div className="relative z-10 max-w-3xl">
+            <span className="inline-flex rounded-full bg-[#DCE9FA] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[#0A3A82]">
+              Warsaw-First Launch · Poland
             </span>
-          </h1>
-          <p className="mt-4 text-[16px] leading-relaxed text-secondary">
-            Finding safe accommodation before arriving in a new country shouldn’t mean wiring money
-            to unverified social media posts or guessing hidden utility bills. <strong>Kwartier</strong>{' '}
-            connects students with manually verified Warsaw landlords and student residences through
-            a moderated, transparent booking workflow with unit-level inventory protection.
-          </p>
+            <h1 className="mt-3 font-heading text-[34px] font-bold leading-[1.08] text-[#172B4D] text-balance sm:text-[48px]">
+              Built for international students arriving in Warsaw
+            </h1>
+            <p className="mt-4 text-[16px] leading-relaxed text-[#3B4C66]">
+              Finding safe accommodation before arriving in a new country shouldn’t mean wiring money
+              to unverified posts or guessing hidden utility bills. <strong>ErasmusHousing.org</strong>{' '}
+              connects students with manually verified Warsaw landlords and a welcoming student
+              community through a transparent booking workflow.
+            </p>
+          </div>
         </div>
 
         {/* Three Pillars */}
@@ -56,7 +57,7 @@ export default function AboutPage() {
             {
               icon: Users,
               title: 'For Students',
-              body: 'Compare verified Warsaw rooms and studios by district, Metro M1/M2 commute, and full itemized cost in PLN or EUR before committing.',
+              body: 'Compare verified Warsaw rooms and studios by district, Metro M1/M2 commute, and full itemized cost in EUR or PLN before committing.',
             },
             {
               icon: Building2,
@@ -66,18 +67,16 @@ export default function AboutPage() {
             {
               icon: ShieldCheck,
               title: 'Manual Trust & Moderation',
-              body: 'No landlord can self-publish. Our Warsaw operations team reviews host identity, photos, house rules, and transparent bills on every listing.',
+              body: 'No landlord can self-publish. Our Warsaw operations team reviews host details, photos, house rules, and transparent bills on every listing.',
             },
           ].map((c) => {
             const Icon = c.icon;
             return (
-              <Card key={c.title} className="p-6">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-info text-obsidian">
+              <Card key={c.title} className="rounded-2xl border-outline bg-neutral p-6">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF0F8] text-[#0A3A82]">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <h2 className="mt-4 font-heading text-[19px] font-semibold text-on-surface">
-                  {c.title}
-                </h2>
+                <h2 className="mt-4 font-heading text-[18px] font-bold text-[#172B4D]">{c.title}</h2>
                 <p className="mt-2 text-[14px] leading-relaxed text-secondary">{c.body}</p>
               </Card>
             );
@@ -85,9 +84,9 @@ export default function AboutPage() {
         </div>
 
         {/* Team Section */}
-        <section className="space-y-6">
+        <section className="space-y-5">
           <div>
-            <h2 className="font-heading text-[28px] font-semibold text-on-surface">
+            <h2 className="font-heading text-[26px] font-bold text-[#172B4D]">
               Warsaw Operations &amp; Leadership
             </h2>
             <p className="mt-1 text-[14px] text-secondary">
@@ -96,17 +95,17 @@ export default function AboutPage() {
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {TEAM.map((member) => (
-              <Card key={member.name} className="p-6">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-obsidian font-heading text-[14px] font-semibold text-white">
+              <Card key={member.name} className="rounded-2xl border-outline bg-neutral p-6">
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0A3A82] font-heading text-[14px] font-bold text-white">
                   {member.name
                     .split(' ')
                     .map((n) => n[0])
                     .join('')}
                 </div>
-                <h3 className="mt-4 font-heading text-[17px] font-semibold text-on-surface">
+                <h3 className="mt-4 font-heading text-[17px] font-bold text-[#172B4D]">
                   {member.name}
                 </h3>
-                <p className="text-[12px] font-medium text-primary">{member.role}</p>
+                <p className="text-[12px] font-semibold text-[#286C59]">{member.role}</p>
                 <p className="mt-2.5 text-[13px] leading-relaxed text-secondary">{member.bio}</p>
               </Card>
             ))}
@@ -114,52 +113,61 @@ export default function AboutPage() {
         </section>
 
         {/* Company Details */}
-        <Card className="p-7 sm:p-8">
-          <h2 className="font-heading text-[22px] font-semibold text-on-surface">
-            Company Details &amp; Warsaw Office
-          </h2>
-          <div className="mt-5 grid gap-4 text-[14px] text-secondary sm:grid-cols-2">
-            <p className="flex items-start gap-2.5">
-              <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              <span>
-                <strong className="text-on-surface">Kwartier Living Sp. z o.o.</strong> (Warsaw MVP
-                Marketplace Operations)
-              </span>
-            </p>
-            <p className="flex items-start gap-2.5">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              <span>ul. Mokotowska 49, 00-542 Warszawa, Poland</span>
-            </p>
-            <p className="flex items-start gap-2.5">
-              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              <a href="mailto:hello@kwartier.eu" className="text-on-surface hover:text-primary underline">
-                hello@kwartier.eu
-              </a>
-            </p>
-            <p className="flex items-start gap-2.5">
-              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              <span>+48 22 390 14 20 (Mon–Fri, 09:00–18:00 CET)</span>
-            </p>
-            <p className="flex items-start gap-2.5 sm:col-span-2">
-              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              <span>
-                Initial launch market: Warsaw, Poland — expanding to Kraków, Wrocław, Gdańsk, and
-                Poznań.
-              </span>
-            </p>
+        <div className="relative rounded-[26px] border border-[#DCE5DC] bg-[#F1F5F0] p-7 sm:p-8">
+          <CornerDetails />
+          <div className="relative z-10">
+            <h2 className="font-heading text-[22px] font-bold text-[#172B4D]">
+              Company Details &amp; Warsaw Office
+            </h2>
+            <div className="mt-5 grid gap-4 text-[14px] text-secondary sm:grid-cols-2">
+              <p className="flex items-start gap-2.5">
+                <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0A3A82]" />
+                <span>
+                  <strong className="text-[#172B4D]">ErasmusHousing.org</strong> (Independent Warsaw
+                  Student Housing Platform)
+                </span>
+              </p>
+              <p className="flex items-start gap-2.5">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0A3A82]" />
+                <span>ul. Mokotowska 49, 00-542 Warszawa, Poland</span>
+              </p>
+              <p className="flex items-start gap-2.5">
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#0A3A82]" />
+                <a
+                  href="mailto:support@erasmushousing.org"
+                  className="text-[#0A3A82] hover:underline"
+                >
+                  support@erasmushousing.org
+                </a>
+              </p>
+              <p className="flex items-start gap-2.5">
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#0A3A82]" />
+                <span>+48 22 390 14 20 (Mon–Fri, 09:00–18:00 CET)</span>
+              </p>
+              <p className="flex items-start gap-2.5 sm:col-span-2">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#286C59]" />
+                <span>
+                  Initial launch market: Warsaw, Poland — independent platform not affiliated with
+                  Erasmus+ or ESN.
+                </span>
+              </p>
+            </div>
           </div>
-        </Card>
+        </div>
 
         <div className="flex flex-wrap gap-3">
-          <Link href="/accommodation">
-            <Button size="lg" className="rounded-full">
-              Browse Warsaw Places
-            </Button>
+          <Link
+            href="/accommodation"
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-[#0A3A82] px-6 text-[14px] font-semibold text-white hover:bg-[#082d66]"
+          >
+            <span>Browse Warsaw Places</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
-          <Link href="/contact">
-            <Button size="lg" variant="secondary" className="rounded-full">
-              Contact Our Team
-            </Button>
+          <Link
+            href="/contact"
+            className="inline-flex h-11 items-center rounded-full border border-outline bg-white px-6 text-[14px] font-semibold text-[#172B4D] hover:border-[#0A3A82]"
+          >
+            Contact Our Team
           </Link>
         </div>
       </Container>

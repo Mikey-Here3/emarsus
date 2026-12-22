@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { T } from '@/components/i18n/t';
 import { SearchExperience } from '@/components/marketplace/search-experience';
-import { InteractiveCanvasGrid } from '@/components/motion/interactive-canvas-grid';
 import { Container } from '@/components/ui/card';
 import { PublicListingService } from '@/server/services/public-listing.service';
 import type { Currency, PropertyType } from '@prisma/client';
@@ -9,7 +8,7 @@ import type { Currency, PropertyType } from '@prisma/client';
 export const metadata: Metadata = {
   title: 'Explore Verified Homes in Poland',
   description:
-    'Browse moderated student rooms, studios, apartments, and residences across Warsaw and Poland with transparent PLN and EUR pricing.',
+    'Browse moderated student rooms, studios, apartments, and residences across Warsaw and Poland with transparent EUR and PLN pricing.',
 };
 
 interface PageProps {
@@ -43,27 +42,27 @@ export default async function AccommodationDiscoveryPage({ searchParams }: PageP
   const result = await PublicListingService.searchPublished(params);
 
   return (
-    <div>
-      <section className="relative overflow-hidden border-b border-outline bg-neutral py-10 sm:py-14">
-        <InteractiveCanvasGrid />
-        <Container className="relative z-10">
+    <div className="bg-[#FAF8F3]">
+      <section className="border-b border-[#D4E2F4] bg-[#EBF2FB] py-10 sm:py-14">
+        <Container>
           <div className="max-w-3xl">
-            <h1 className="text-[36px] font-semibold leading-[1.08] text-on-surface sm:text-[50px]">
+            <span className="inline-flex rounded-full bg-[#DCE9FA] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[#0A3A82]">
+              ErasmusHousing · Poland
+            </span>
+            <h1 className="mt-3 font-heading text-[34px] font-bold leading-[1.08] text-[#172B4D] text-balance sm:text-[46px]">
               <T k="exploreVerifiedHomesIn" />
-              <span className="ml-2 font-editorial font-normal italic text-primary">{params.city}</span>
+              <span className="ml-2 text-[#0A3A82]">{params.city}</span>
             </h1>
-            <p className="mt-3 text-[15px] leading-[24px] text-secondary">
+            <p className="mt-3 text-[15px] leading-[24px] text-[#3B4C66]">
               <T k="accommodationPageSub" />
             </p>
           </div>
         </Container>
       </section>
 
-      <div className="py-10 sm:py-12">
-        <Container>
-          <SearchExperience basePath="/accommodation" params={params} result={result} />
-        </Container>
-      </div>
+      <Container className="py-10 sm:py-12">
+        <SearchExperience basePath="/accommodation" params={params} result={result} />
+      </Container>
     </div>
   );
 }

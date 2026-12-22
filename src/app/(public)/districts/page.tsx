@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight, GraduationCap, MapPin, TrainFront } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Card, Container } from '@/components/ui/card';
 
 export const metadata: Metadata = {
@@ -75,21 +74,23 @@ const DISTRICTS = [
 
 export default function DistrictsGuidePage() {
   return (
-    <div className="py-14 sm:py-20">
-      <Container className="space-y-12">
-        <div className="max-w-3xl">
-          <Badge variant="info">Warsaw Student Living Guide</Badge>
-          <h1 className="mt-4 font-heading text-[36px] font-semibold leading-[1.08] text-on-surface sm:text-[52px]">
-            Compare Warsaw districts by
-            <span className="ml-2 font-editorial font-normal italic text-primary">
-              campus &amp; metro
+    <div className="bg-[#FAF8F3] py-12 sm:py-16">
+      <Container className="space-y-10">
+        <div className="rounded-[26px] border border-[#D4E2F4] bg-[#EBF2FB] p-8 sm:p-11">
+          <div className="max-w-3xl">
+            <span className="inline-flex rounded-full bg-[#DCE9FA] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[#0A3A82]">
+              Warsaw Student Living Guide
             </span>
-          </h1>
-          <p className="mt-4 text-[16px] leading-relaxed text-secondary">
-            Every district in Warsaw has its own rhythm, transit corridor, and typical student
-            budget. Explore our verified neighborhood breakdown and jump straight into moderated
-            rooms and studios.
-          </p>
+            <h1 className="mt-3 font-heading text-[34px] font-bold leading-[1.08] text-[#172B4D] text-balance sm:text-[48px]">
+              Compare Warsaw districts by{' '}
+              <span className="text-[#0A3A82]">campus &amp; metro</span>
+            </h1>
+            <p className="mt-3 text-[15px] leading-relaxed text-[#3B4C66] sm:text-[16px]">
+              Every district in Warsaw has its own rhythm, transit corridor, and typical student
+              budget. Explore our neighborhood breakdown and jump straight into moderated rooms and
+              studios.
+            </p>
+          </div>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -134,7 +135,7 @@ export default function DistrictsGuidePage() {
 
               <Link
                 href={`/accommodation/search?district=${encodeURIComponent(d.name)}`}
-                className="mt-6 inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-obsidian px-5 text-[13px] font-semibold text-white transition-colors hover:bg-primary"
+                className="mt-6 inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#0A3A82] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#082d66]"
               >
                 <span>Explore stays in {d.name}</span>
                 <ArrowUpRight className="h-4 w-4" />

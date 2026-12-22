@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Calendar, User } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Card, Container } from '@/components/ui/card';
 
 export const metadata: Metadata = {
@@ -45,7 +44,7 @@ const ARTICLES = [
     image:
       'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1000&q=80',
     excerpt:
-      'Essential bedroom equipment, clear house rules, unit-level calendar management, and how Kwartier’s 48-hour hold prevents double-bookings.',
+      'Essential bedroom equipment, clear house rules, unit-level calendar management, and how ErasmusHousing’s temporary hold prevents double-bookings.',
     href: '/landlords',
   },
   {
@@ -57,11 +56,11 @@ const ARTICLES = [
     image:
       'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1000&q=80',
     excerpt:
-      'Step-by-step arrival checklist for Erasmus+ students landing at Chopin Airport — from 50% student transit passes to Day-1 room inspections.',
+      'Step-by-step arrival checklist for exchange students landing at Chopin Airport — from 50% student transit passes to Day-1 room inspections.',
     href: '/student-housing',
   },
   {
-    title: 'How Kwartier Prevents Rental Scams Without Demanding Passport Scans',
+    title: 'How ErasmusHousing Prevents Rental Scams Without Demanding Passport Scans',
     category: 'Trust & Safety',
     date: 'August 11, 2026',
     author: 'Zofia Wróbel',
@@ -88,18 +87,21 @@ const ARTICLES = [
 
 export default function BlogPage() {
   return (
-    <div className="py-14 sm:py-20">
+    <div className="bg-[#FAF8F3] py-12 sm:py-16">
       <Container className="space-y-10">
-        <div className="max-w-2xl">
-          <Badge variant="info">Editorial &amp; Local Guides</Badge>
-          <h1 className="mt-4 font-heading text-[36px] font-semibold leading-tight text-on-surface sm:text-[48px]">
-            Kwartier Blog &amp;{' '}
-            <span className="font-editorial font-normal italic text-primary">City Guides</span>
-          </h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-secondary">
-            Practical, locally researched guides for international students, Warsaw landlords, and
-            university housing coordinators.
-          </p>
+        <div className="rounded-[26px] border border-[#D4E2F4] bg-[#EBF2FB] p-8 sm:p-11">
+          <div className="max-w-2xl">
+            <span className="inline-flex rounded-full bg-[#DCE9FA] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[#0A3A82]">
+              Editorial &amp; Local Guides
+            </span>
+            <h1 className="mt-3 font-heading text-[34px] font-bold leading-tight text-[#172B4D] sm:text-[46px]">
+              ErasmusHousing Blog &amp; <span className="text-[#0A3A82]">City Guides</span>
+            </h1>
+            <p className="mt-3 text-[15px] leading-relaxed text-[#3B4C66]">
+              Practical, locally researched guides for international students, Warsaw landlords, and
+              university housing coordinators.
+            </p>
+          </div>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

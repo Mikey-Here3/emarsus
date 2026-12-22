@@ -67,8 +67,8 @@ function RegisterForm() {
   return (
     <SplineEntrance>
       <Card className="p-7 sm:p-9">
-        <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-muted">
-          Join Kwartier
+        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#0A3A82]">
+          Join ErasmusHousing
         </p>
         <h1 className="mt-1.5 text-[28px] font-semibold text-on-surface">{t.registerTitle}</h1>
         <p className="mt-1.5 text-[14px] text-secondary">{t.registerSub}</p>
