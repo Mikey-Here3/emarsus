@@ -37,11 +37,11 @@ const ibmMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Kwartier — Verified Student Living in Poland',
-    template: '%s | Kwartier',
+    default: 'ErasmusHousing.org — Live the Erasmus dream.',
+    template: '%s | ErasmusHousing.org',
   },
   description:
-    'Discover moderated rooms, studios, apartments, and student residences across Poland — launching in Warsaw for Students and Landlords.',
+    'Student accommodation discovery and student community in Warsaw and Poland. Affordable stays, cosy spaces, and transparent booking for international students.',
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'),
 };
 

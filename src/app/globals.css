@@ -1,39 +1,43 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Kwartier — Editorial Engineering & Swiss Grid Palette */
-  --color-primary: #e63946;
-  --color-primary-hover: #c92a37;
-  --color-secondary: #4b5563;
+  /* ErasmusHousing.org — Developer Visual Brief Palette */
+  --color-eu-blue: #003399;
+  --color-eu-blue-dark: #002673;
+  --color-eu-yellow: #ffcc00;
+  --color-ivory: #f6f4ec;
+  --color-primary: #286c59;
+  --color-primary-hover: #1f5546;
+  --color-secondary: #475569;
   --color-tertiary: #cbd5e1;
   --color-neutral: #ffffff;
-  --color-surface: #eef3f8;
-  --color-canvas: #f7f9fb;
-  --color-obsidian: #0b0f14;
-  --color-on-surface: #0b0f14;
-  --color-muted: #64748b;
-  --color-outline: #dce2ea;
-  --color-info: #e6f0f8;
-  --color-sage: #e6f0f8;
+  --color-surface: #eef2f7;
+  --color-canvas: #f6f4ec;
+  --color-obsidian: #172b4d;
+  --color-on-surface: #172b4d;
+  --color-muted: #5e6c84;
+  --color-outline: #dbe2ea;
+  --color-info: #e8f0fe;
+  --color-sage: #e6f2ee;
   --color-error: #dc2626;
-  --color-success: #15803d;
+  --color-success: #286c59;
   --color-warning: #b45309;
 
   /* Semantic aliases */
-  --color-brand-navy: #0b0f14;
-  --color-brand-navy-hover: #1e293b;
-  --color-surface-canvas: #f7f9fb;
+  --color-brand-navy: #172b4d;
+  --color-brand-navy-hover: #0f1e38;
+  --color-surface-canvas: #f6f4ec;
   --color-surface-card: #ffffff;
-  --color-accent-sage: #e6f0f8;
-  --color-accent-sage-ink: #0b0f14;
-  --color-accent-sand: #eef3f8;
-  --color-ink-primary: #0b0f14;
-  --color-ink-secondary: #4b5563;
-  --color-border-subtle: #dce2ea;
-  --color-status-success: #15803d;
+  --color-accent-sage: #e6f2ee;
+  --color-accent-sage-ink: #172b4d;
+  --color-accent-sand: #f6f4ec;
+  --color-ink-primary: #172b4d;
+  --color-ink-secondary: #475569;
+  --color-border-subtle: #dbe2ea;
+  --color-status-success: #286c59;
   --color-status-warning: #b45309;
   --color-status-danger: #dc2626;
-  --color-status-info: #1d4ed8;
+  --color-status-info: #003399;
 
   /* 4-Font Typography System: Manrope + Inter + DM Serif Display + IBM Plex Mono */
   --font-heading: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;

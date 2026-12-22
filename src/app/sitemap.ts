@@ -4,11 +4,12 @@ import { PublicListingService } from '@/server/services/public-listing.service';
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://kwartier.eu';
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://erasmushousing.org';
 
   const staticRoutes = [
     '',
     '/accommodation',
+    '/community',
     '/districts',
     '/student-housing',
     '/how-it-works',

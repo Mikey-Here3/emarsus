@@ -200,8 +200,8 @@ export function ListingCard({
                 </p>
                 <p className="mt-0.5 font-mono text-[11px] text-muted">{price.secondary}</p>
               </div>
-              <span className="text-[12px] font-medium text-on-surface group-hover:text-primary">
-                View →
+              <span className="inline-flex items-center rounded-lg bg-[#EAF0F8] px-3 py-1.5 text-[12px] font-semibold text-[#003399] transition-colors group-hover:bg-[#003399] group-hover:text-white">
+                View details
               </span>
             </div>
           </div>

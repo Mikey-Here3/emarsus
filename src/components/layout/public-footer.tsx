@@ -1,125 +1,83 @@
 import Link from 'next/link';
-import { ArrowUpRight, Compass } from 'lucide-react';
-import { T } from '@/components/i18n/t';
-import { Button } from '@/components/ui/button';
-import { Container } from '@/components/ui/card';
 import { CountryFlag } from '@/components/ui/country-flag';
+import { Container } from '@/components/ui/card';
 import { LANGUAGES } from '@/modules/i18n/languages';
-import type { TranslationKey } from '@/modules/i18n/dictionary';
 
-const COLUMNS: { titleKey: TranslationKey; links: { href: string; label: string }[] }[] = [
+const FOOTER_COLUMNS = [
   {
-    titleKey: 'footerColCompany',
+    title: 'Find a Home',
     links: [
-      { href: '/about', label: 'About Us & Company Details' },
-      { href: '/blog', label: 'Blog & City Guides' },
-      { href: '/institutions', label: 'Institutions & Universities' },
-      { href: '/careers', label: 'Join Us / Work With Us' },
-      { href: '/sitemap-page', label: 'Site Map' },
-    ],
-  },
-  {
-    titleKey: 'footerColStudents',
-    links: [
-      { href: '/student-housing', label: 'Student Housing' },
+      { href: '/accommodation', label: 'Browse Accommodation' },
+      { href: '/accommodation/search', label: 'Search with Filters' },
       { href: '/districts', label: 'Warsaw Districts Guide' },
-      { href: '/accommodation', label: 'Explore Poland' },
-      { href: '/how-it-works', label: 'How It Works' },
-      { href: '/guarantee', label: 'Kwartier Guarantee' },
-      { href: '/faq', label: 'FAQ' },
+      { href: '/student-housing', label: 'Student Housing' },
     ],
   },
   {
-    titleKey: 'footerColLandlords',
+    title: 'Community',
     links: [
-      { href: '/landlords', label: 'Publish Your Property' },
+      { href: '/community', label: 'Student Community' },
+      { href: '/how-it-works', label: 'How It Works' },
+      { href: '/blog', label: 'City Guides' },
+      { href: '/about', label: 'About ErasmusHousing' },
+    ],
+  },
+  {
+    title: 'Landlords',
+    links: [
+      { href: '/landlords', label: 'List Your Property' },
       { href: '/resources', label: 'Resource Center' },
-      { href: '/partners', label: 'Become a Partner & Rewards' },
+      { href: '/institutions', label: 'Universities' },
       { href: '/register?role=landlord', label: 'Landlord Sign Up' },
     ],
   },
   {
-    titleKey: 'footerColSupport',
+    title: 'Help & Policies',
     links: [
-      { href: '/help', label: 'Support Center' },
+      { href: '/help', label: 'Help Center' },
+      { href: '/faq', label: 'FAQ' },
       { href: '/contact', label: 'Contact Support' },
       { href: '/legal/terms', label: 'Terms & Conditions' },
       { href: '/legal/privacy', label: 'Privacy Policy' },
-      { href: '/legal/cookies', label: 'Cookie Policy' },
-      { href: '/legal/cancellation', label: 'Cancellation Policy' },
     ],
   },
 ];
 
-/**
- * Extraordinary Light-Theme Architectural Footer (live translated across all 7 languages).
- */
 export function PublicFooter() {
   return (
-    <footer className="border-t border-outline bg-neutral text-on-surface">
-      {/* Top Editorial Callout Band */}
-      <div className="border-b border-outline bg-canvas/80 py-12">
-        <Container className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-          <div>
-            <h2 className="text-[26px] font-semibold tracking-tight text-on-surface sm:text-[32px]">
-              <T k="footerCtaTitle" />
-              <span className="ml-1.5 font-editorial font-normal italic text-primary">
-                <T k="polandWord" />
-              </span>
-              ?
-            </h2>
-            <p className="mt-1.5 text-[14px] text-secondary">
-              <T k="footerCtaSub" />
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/accommodation">
-              <Button size="md" variant="primary" className="light-sweep rounded-full px-6">
-                <span>
-                  <T k="footerExploreCta" />
-                </span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </Link>
-            <Link href="/register?role=landlord">
-              <Button size="md" variant="secondary" className="rounded-full bg-neutral px-6">
-                <T k="footerPublishCta" />
-              </Button>
-            </Link>
-          </div>
-        </Container>
-      </div>
-
-      {/* Main Light Footer Grid */}
-      <Container className="py-16">
+    <footer className="border-t border-outline bg-neutral text-on-surface pb-20 sm:pb-12">
+      <Container className="py-14">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-1">
-            <Link href="/" className="inline-flex items-center gap-2.5 text-on-surface">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-obsidian text-neutral">
-                <Compass className="h-4 w-4 text-primary" aria-hidden="true" />
+            <Link href="/" className="inline-flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#003399] font-heading text-[14px] font-bold text-[#FFCC00]">
+                EH
               </span>
-              <span className="font-heading text-[22px] font-semibold text-on-surface">
-                kwartier<span className="text-primary">.</span>
+              <span className="font-heading text-[17px] font-bold tracking-[0.03em] text-[#003399]">
+                ERASMUS HOUSING
               </span>
             </Link>
-            <p className="mt-4 text-[13px] leading-relaxed text-secondary">
-              <T k="footerDesc" />
+            <p className="mt-3 text-[13px] leading-relaxed text-secondary">
+              Student accommodation discovery and student community for international students in
+              Warsaw and Poland. Live the Erasmus dream.
             </p>
             <div className="mt-4 space-y-1 text-[12px] text-secondary">
-              <p>ul. Mokotowska 49, 00-542 Warszawa</p>
+              <p>Warsaw, Poland</p>
               <p>
-                <a href="mailto:hello@kwartier.eu" className="hover:text-primary underline">
-                  hello@kwartier.eu
+                <a
+                  href="mailto:support@erasmushousing.org"
+                  className="text-[#003399] hover:underline"
+                >
+                  support@erasmushousing.org
                 </a>
               </p>
-              <p>+48 22 390 14 20</p>
             </div>
-            <div className="mt-5 flex flex-wrap items-center gap-2" aria-label="Supported languages">
+            <div className="mt-4 flex flex-wrap items-center gap-1.5" aria-label="Available languages">
               {LANGUAGES.map((l) => (
                 <span
                   key={l.code}
                   title={l.label}
-                  className="inline-flex items-center justify-center rounded-md border border-outline bg-canvas p-1"
+                  className="inline-flex items-center justify-center rounded border border-outline bg-canvas p-1"
                 >
                   <CountryFlag code={l.code} className="h-3 w-4.5 rounded-[2px]" />
                 </span>
@@ -127,18 +85,15 @@ export function PublicFooter() {
             </div>
           </div>
 
-          {COLUMNS.map((col) => (
-            <div key={col.titleKey}>
-              <h3 className="text-[13px] font-semibold text-on-surface">
-                <T k={col.titleKey} />
+          {FOOTER_COLUMNS.map((col) => (
+            <div key={col.title}>
+              <h3 className="font-heading text-[13px] font-semibold uppercase tracking-[0.06em] text-on-surface">
+                {col.title}
               </h3>
-              <ul className="mt-4 space-y-2.5">
+              <ul className="mt-3.5 space-y-2.5 text-[13px] text-secondary">
                 {col.links.map((item) => (
                   <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="text-[13px] text-secondary transition-colors hover:text-primary"
-                    >
+                    <Link href={item.href} className="transition-colors hover:text-[#003399]">
                       {item.label}
                     </Link>
                   </li>
@@ -148,9 +103,9 @@ export function PublicFooter() {
           ))}
         </div>
 
-        <div className="mt-14 flex flex-col items-start justify-between gap-3 border-t border-outline pt-6 text-[12px] text-muted sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Kwartier Sp. z o.o. · Warsaw, Poland.</p>
-          <p>PLN &amp; EUR · Verified Landlords · Kwartier Guarantee</p>
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-outline pt-6 text-[12px] text-muted">
+          <p>© {new Date().getFullYear()} ErasmusHousing.org. All rights reserved.</p>
+          <p>Independent student accommodation platform — not affiliated with Erasmus+ or ESN.</p>
         </div>
       </Container>
     </footer>
