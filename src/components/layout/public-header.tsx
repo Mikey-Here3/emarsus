@@ -98,13 +98,17 @@ function getRoleMeta(role: string) {
   };
 }
 
-function CurrencySwitcher() {
+function CurrencySwitcher({ dark = true }: { dark?: boolean }) {
   const { currency, setCurrency } = useCurrency();
   return (
     <div
       role="group"
       aria-label="Display currency"
-      className="inline-flex h-9 items-center rounded-full border border-white/20 bg-white/10 p-0.5 text-[11px] font-semibold text-white"
+      className={`inline-flex h-9 items-center rounded-full p-0.5 text-[11px] font-semibold ${
+        dark
+          ? 'border border-white/20 bg-white/10 text-white'
+          : 'border border-outline bg-canvas text-secondary'
+      }`}
     >
       {(['EUR', 'PLN'] as const).map((c) => {
         const active = currency === c;
@@ -114,7 +118,13 @@ function CurrencySwitcher() {
             type="button"
             onClick={() => setCurrency(c)}
             className={`rounded-full px-2.5 py-1 transition-colors cursor-pointer ${
-              active ? 'bg-white text-[#003399] shadow-xs' : 'text-white/80 hover:text-white'
+              active
+                ? dark
+                  ? 'bg-white text-[#003399] shadow-xs'
+                  : 'bg-[#003399] text-white shadow-xs'
+                : dark
+                  ? 'text-white/80 hover:text-white'
+                  : 'text-secondary hover:text-on-surface'
             }`}
           >
             {c}
@@ -153,7 +163,7 @@ function FlagLanguageSwitcher() {
         aria-expanded={open}
         aria-haspopup="listbox"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 text-white transition-colors hover:bg-white/20 cursor-pointer"
+        className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-2.5 text-white transition-colors hover:bg-white/20 cursor-pointer"
       >
         <CountryFlag code={lang} className="h-3.5 w-5 rounded-[2px]" />
         <ChevronDown
@@ -197,7 +207,7 @@ function FlagLanguageSwitcher() {
   );
 }
 
-function UserProfileMenu({ user }: { user: HeaderUser }) {
+function UserProfileMenu({ user, signOutLabel }: { user: HeaderUser; signOutLabel: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -285,7 +295,7 @@ function UserProfileMenu({ user }: { user: HeaderUser }) {
               className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] font-medium text-error hover:bg-red-50 cursor-pointer"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
-              <span>{signingOut ? 'Signing out…' : 'Sign out'}</span>
+              <span>{signingOut ? '…' : signOutLabel}</span>
             </button>
           </div>
         </div>
@@ -294,14 +304,10 @@ function UserProfileMenu({ user }: { user: HeaderUser }) {
   );
 }
 
-/**
- * Impactful European Blue (#003399) Navigation Bar with integrated scroll-progress accent bar,
- * clean icon-backed dropdown menus, and zero hydration traps.
- */
 export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser | null }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { t } = useLanguage();
+  const { lang, setLang, vb } = useLanguage();
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -311,74 +317,26 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
   const navGroups: NavGroup[] = [
     {
       id: 'find-a-home',
-      label: 'Find a Home',
+      label: vb.navFindHome,
       href: '/accommodation',
       children: [
-        {
-          href: '/accommodation',
-          label: 'Browse Accommodation',
-          desc: 'Rooms, studios & shared flats in Warsaw',
-          icon: Home,
-        },
-        {
-          href: '/accommodation/search',
-          label: 'Search with Filters',
-          desc: 'Filter by district, budget & stay length',
-          icon: Search,
-        },
-        {
-          href: '/districts',
-          label: 'Warsaw Districts Guide',
-          desc: 'Compare campuses & metro corridors',
-          icon: Map,
-        },
+        { href: '/accommodation', label: vb.subBrowseTitle, desc: vb.subBrowseDesc, icon: Home },
+        { href: '/accommodation/search', label: vb.subSearchTitle, desc: vb.subSearchDesc, icon: Search },
+        { href: '/districts', label: vb.subDistrictsTitle, desc: vb.subDistrictsDesc, icon: Map },
       ],
     },
-    {
-      id: 'community',
-      label: 'Community',
-      href: '/community',
-    },
-    {
-      id: 'landlords',
-      label: 'For Landlords',
-      href: '/landlords',
-    },
+    { id: 'community', label: vb.navCommunity, href: '/community' },
+    { id: 'landlords', label: vb.navLandlords, href: '/landlords' },
     {
       id: 'help',
-      label: 'Help',
+      label: vb.navHelp,
       href: '/help',
       children: [
-        {
-          href: '/how-it-works',
-          label: 'How ErasmusHousing Works',
-          desc: 'Step-by-step discovery and booking',
-          icon: Compass,
-        },
-        {
-          href: '/help',
-          label: 'Help Center',
-          desc: 'Student and landlord guidance',
-          icon: HelpCircle,
-        },
-        {
-          href: '/faq',
-          label: 'FAQ',
-          desc: 'Answers on pricing, deposits & holds',
-          icon: MessageSquare,
-        },
-        {
-          href: '/about',
-          label: 'About ErasmusHousing',
-          desc: 'Our mission and Warsaw operations',
-          icon: Users,
-        },
-        {
-          href: '/contact',
-          label: 'Contact Support',
-          desc: 'Speak directly with our team',
-          icon: LifeBuoy,
-        },
+        { href: '/how-it-works', label: vb.subHowTitle, desc: vb.subHowDesc, icon: Compass },
+        { href: '/help', label: vb.subHelpTitle, desc: vb.subHelpDesc, icon: HelpCircle },
+        { href: '/faq', label: vb.subFaqTitle, desc: vb.subFaqDesc, icon: MessageSquare },
+        { href: '/about', label: vb.subAboutTitle, desc: vb.subAboutDesc, icon: Users },
+        { href: '/contact', label: vb.subContactTitle, desc: vb.subContactDesc, icon: LifeBuoy },
       ],
     },
   ];
@@ -387,6 +345,16 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
     setOpenMenuId(null);
     setMobileOpen(false);
   }, [pathname]);
+
+  // Lock body scroll when mobile drawer is open
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileOpen]);
 
   useEffect(() => {
     let rafId = 0;
@@ -413,7 +381,10 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
       if (navRef.current && !navRef.current.contains(e.target as Node)) setOpenMenuId(null);
     };
     const onEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenMenuId(null);
+      if (e.key === 'Escape') {
+        setOpenMenuId(null);
+        setMobileOpen(false);
+      }
     };
     document.addEventListener('mousedown', onOutside);
     document.addEventListener('keydown', onEsc);
@@ -438,26 +409,26 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
         scrolled ? 'shadow-[0_12px_32px_rgba(0,30,90,0.22)]' : ''
       }`}
     >
-      <div className="mx-auto flex h-[74px] max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-8">
-        {/* Left Brand Lockup */}
+      <div className="mx-auto flex h-[66px] max-w-[1280px] items-center justify-between gap-2 px-4 sm:h-[74px] sm:gap-4 sm:px-8">
+        {/* Left Brand Lockup — Compact on narrow phones, full on desktop */}
         <Link
           href="/"
-          className="group inline-flex shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCC00]"
+          className="group inline-flex min-w-0 shrink items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCC00]"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFCC00] font-heading text-[15px] font-extrabold tracking-tight text-[#003399] shadow-xs transition-transform duration-200 group-hover:scale-105">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFCC00] font-heading text-[14px] font-extrabold tracking-tight text-[#003399] shadow-xs transition-transform duration-200 group-hover:scale-105">
             EH
           </span>
-          <span className="flex flex-col leading-none">
-            <span className="font-heading text-[17px] font-bold tracking-[0.05em] text-white sm:text-[18px]">
+          <span className="flex min-w-0 flex-col leading-none">
+            <span className="truncate font-heading text-[15px] font-bold tracking-[0.04em] text-white sm:text-[18px]">
               ERASMUS HOUSING
             </span>
-            <span className="mt-0.5 hidden text-[10px] font-medium tracking-[0.12em] text-white/70 uppercase sm:block">
-              Warsaw · Student Living &amp; Community
+            <span className="mt-0.5 hidden truncate text-[10px] font-medium tracking-[0.11em] text-white/70 uppercase sm:block">
+              {vb.brandSub}
             </span>
           </span>
         </Link>
 
-        {/* Center Primary Navigation */}
+        {/* Center Primary Navigation (Desktop) */}
         <nav
           ref={navRef}
           aria-label="Primary"
@@ -478,7 +449,7 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
                 <Link
                   key={group.id}
                   href={group.href}
-                  className={`rounded-full px-4 py-1.5 text-[13.5px] font-medium transition-colors ${
+                  className={`rounded-full px-4 py-1.5 text-[13.5px] font-medium transition-colors whitespace-nowrap ${
                     isActive
                       ? 'bg-white text-[#003399] shadow-xs'
                       : 'text-white/90 hover:bg-white/12 hover:text-white'
@@ -500,7 +471,7 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
                   aria-expanded={isOpen}
                   aria-haspopup="menu"
                   onClick={() => setOpenMenuId((cur) => (cur === group.id ? null : group.id))}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13.5px] font-medium transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13.5px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     isActive || isOpen
                       ? 'bg-white text-[#003399] shadow-xs'
                       : 'text-white/90 hover:bg-white/12 hover:text-white'
@@ -551,42 +522,41 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
           })}
         </nav>
 
-        {/* Right Controls */}
+        {/* Right Controls (Desktop) */}
         <div className="hidden items-center gap-2 lg:flex">
           <CurrencySwitcher />
           <FlagLanguageSwitcher />
 
           {currentUser ? (
-            <UserProfileMenu user={currentUser} />
+            <UserProfileMenu user={currentUser} signOutLabel={vb.navSignOut} />
           ) : (
             <>
               <Link
                 href="/login"
-                className="rounded-full px-3.5 py-2 text-[13px] font-medium text-white/95 transition-colors hover:bg-white/12"
+                className="rounded-full px-3.5 py-2 text-[13px] font-medium text-white/95 transition-colors hover:bg-white/12 whitespace-nowrap"
               >
-                {t.navLogin}
+                {vb.navLogin}
               </Link>
               <Link
                 href="/register"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#286C59] px-4 text-[13px] font-semibold text-white shadow-xs transition-all hover:bg-[#1f5546] hover:shadow-md"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#286C59] px-4 text-[13px] font-semibold text-white shadow-xs transition-all hover:bg-[#1f5546] hover:shadow-md whitespace-nowrap"
               >
-                <span>{t.navSignUp}</span>
+                <span>{vb.navSignUp}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </>
           )}
         </div>
 
-        {/* Mobile Controls */}
-        <div className="flex items-center gap-2 lg:hidden">
-          <CurrencySwitcher />
+        {/* Clean Mobile Controls — Zero crowding on 320px–390px screens */}
+        <div className="flex shrink-0 items-center gap-2 lg:hidden">
           <FlagLanguageSwitcher />
           <button
             type="button"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((v) => !v)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white cursor-pointer"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -602,61 +572,120 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
         />
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Full-Height Accessible Mobile Navigation Drawer */}
       {mobileOpen ? (
-        <div className="border-t border-white/15 bg-neutral px-4 py-5 text-on-surface shadow-xl lg:hidden">
-          <div className="mx-auto max-w-[1280px] space-y-4">
-            <div className="grid gap-1.5">
+        <div className="fixed inset-x-0 top-[69px] bottom-0 z-50 overflow-y-auto bg-neutral px-4 py-5 text-on-surface shadow-2xl sm:top-[77px] lg:hidden">
+          <div className="mx-auto max-w-lg space-y-5 pb-12">
+            {/* Primary Links with Comfortable 44px+ Tap Targets */}
+            <div className="space-y-1">
               {[
-                { href: '/accommodation', label: 'Find a Home' },
-                { href: '/community', label: 'Student Community' },
-                { href: '/landlords', label: 'For Landlords' },
-                { href: '/how-it-works', label: 'How It Works' },
-                { href: '/help', label: 'Help & FAQ' },
-              ].map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-xl px-3.5 py-2.5 text-[15px] font-semibold text-on-surface hover:bg-surface"
-                >
-                  {item.label}
-                </Link>
-              ))}
+                { href: '/accommodation', label: vb.subBrowseTitle, icon: Home },
+                { href: '/accommodation/search', label: vb.subSearchTitle, icon: Search },
+                { href: '/districts', label: vb.subDistrictsTitle, icon: Map },
+                { href: '/community', label: vb.navCommunity, icon: Users },
+                { href: '/landlords', label: vb.navLandlords, icon: Building2 },
+                { href: '/how-it-works', label: vb.subHowTitle, icon: Compass },
+                { href: '/help', label: vb.subHelpTitle, icon: HelpCircle },
+                { href: '/faq', label: vb.subFaqTitle, icon: MessageSquare },
+                { href: '/contact', label: vb.subContactTitle, icon: LifeBuoy },
+              ].map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex min-h-[46px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-[15px] font-semibold transition-colors ${
+                      active
+                        ? 'bg-[#EAF0F8] text-[#003399]'
+                        : 'text-on-surface hover:bg-surface'
+                    }`}
+                  >
+                    <Icon className="h-4.5 w-4.5 shrink-0 text-[#003399]" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
             </div>
 
+            {/* Currency & Language Controls inside Mobile Drawer */}
+            <div className="space-y-3 rounded-2xl border border-outline bg-canvas/80 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[12px] font-semibold uppercase tracking-wider text-muted">
+                  {vb.navCurrency}
+                </span>
+                <CurrencySwitcher dark={false} />
+              </div>
+
+              <div className="border-t border-outline pt-3">
+                <span className="block text-[12px] font-semibold uppercase tracking-wider text-muted">
+                  {vb.navLanguage}
+                </span>
+                <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                  {LANGUAGES.map((opt) => {
+                    const active = opt.code === lang;
+                    return (
+                      <button
+                        key={opt.code}
+                        type="button"
+                        onClick={() => setLang(opt.code as LanguageCode)}
+                        className={`flex min-h-[40px] items-center gap-2 rounded-xl border px-2.5 py-2 text-[12px] font-medium transition-colors cursor-pointer ${
+                          active
+                            ? 'border-[#003399] bg-[#EAF0F8] text-[#003399]'
+                            : 'border-outline bg-white text-on-surface'
+                        }`}
+                      >
+                        <CountryFlag code={opt.code} className="h-3.5 w-5 shrink-0 rounded-[2px]" />
+                        <span className="truncate">{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Auth / Profile Actions */}
             {currentUser && roleMeta ? (
-              <div className="grid grid-cols-2 gap-2 border-t border-outline pt-4">
-                <Link
-                  href={roleMeta.homeHref}
-                  onClick={() => setMobileOpen(false)}
-                  className="inline-flex h-10 items-center justify-center rounded-full bg-primary text-[13px] font-semibold text-white"
-                >
-                  {roleMeta.label} Portal
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleMobileLogout}
-                  className="inline-flex h-10 items-center justify-center rounded-full border border-outline text-[13px] font-semibold text-on-surface cursor-pointer"
-                >
-                  Sign out
-                </button>
+              <div className="space-y-2.5 border-t border-outline pt-4">
+                <div className="rounded-xl bg-surface px-4 py-3">
+                  <p className="truncate text-[14px] font-semibold text-on-surface">
+                    {currentUser.fullName}
+                  </p>
+                  <p className="truncate text-[12px] text-muted">{currentUser.email}</p>
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Link
+                    href={roleMeta.homeHref}
+                    onClick={() => setMobileOpen(false)}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary text-[14px] font-semibold text-white"
+                  >
+                    {roleMeta.label} Portal
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleMobileLogout}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-outline text-[14px] font-semibold text-error cursor-pointer"
+                  >
+                    {vb.navSignOut}
+                  </button>
+                </div>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-2 border-t border-outline pt-4">
+              <div className="grid grid-cols-2 gap-2.5 border-t border-outline pt-4">
                 <Link
                   href="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex h-10 items-center justify-center rounded-full border border-outline text-[13px] font-semibold text-on-surface"
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-outline bg-white text-[14px] font-semibold text-on-surface"
                 >
-                  {t.navLogin}
+                  {vb.navLogin}
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex h-10 items-center justify-center rounded-full bg-primary text-[13px] font-semibold text-white"
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-xl bg-[#286C59] text-[14px] font-semibold text-white"
                 >
-                  {t.navSignUp}
+                  {vb.navSignUp}
                 </Link>
               </div>
             )}

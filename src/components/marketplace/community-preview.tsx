@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, MapPin, MessageSquarePlus, X } from 'lucide-react';
+import { useLanguage } from '@/modules/i18n/language-context';
 import {
   addCommunityPost,
   getCommunityPosts,
@@ -23,6 +24,7 @@ const CATEGORIES: readonly CommunityCategory[] = [
  * Connects feed, post creation modal, and post detail/connect modal cleanly.
  */
 export function CommunityPreview() {
+  const { vb } = useLanguage();
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [selectedPost, setSelectedPost] = useState<CommunityPost | null>(null);
   const [connectSent, setConnectSent] = useState(false);
@@ -58,17 +60,14 @@ export function CommunityPreview() {
       {/* Header Row */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-heading text-[30px] font-bold tracking-tight text-[#172B4D] sm:text-[36px]">
-            Your Erasmus community
+          <h2 className="font-heading text-[28px] font-bold tracking-tight text-[#172B4D] sm:text-[36px]">
+            {vb.communityTitle}
           </h2>
-          <p className="mt-1.5 text-[15px] text-secondary">
-            Looking for a buddy? Post here. Find flatmates, search together, and meet Erasmus
-            students before arriving.
-          </p>
+          <p className="mt-1.5 text-[15px] text-secondary">{vb.communityPrompt}</p>
         </div>
 
         <span className="rounded-full border border-outline bg-canvas px-3 py-1 text-[11px] font-medium text-muted">
-          Sample posts (development preview)
+          {vb.samplePostsBadge}
         </span>
       </div>
 
@@ -117,7 +116,7 @@ export function CommunityPreview() {
               }}
               className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-[#003399]/25 bg-white px-4 py-2 text-[13px] font-semibold text-[#003399] transition-colors hover:bg-[#003399] hover:text-white sm:self-center cursor-pointer"
             >
-              <span>View post</span>
+              <span>{vb.viewPost}</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -132,13 +131,13 @@ export function CommunityPreview() {
           className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#286C59] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[#1f5546] cursor-pointer"
         >
           <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
-          <span>Create a student post</span>
+          <span>{vb.createStudentPost}</span>
         </button>
         <Link
           href="/community"
           className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-outline bg-white px-5 text-[14px] font-semibold text-[#003399] transition-colors hover:border-[#003399]"
         >
-          <span>Explore the community</span>
+          <span>{vb.exploreCommunity}</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>

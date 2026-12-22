@@ -6,6 +6,7 @@ import { Bath, BedDouble, CheckCircle2, MapPin, Maximize2, Users } from 'lucide-
 import { SplineCard } from '@/components/motion/spline-transition';
 import { Card } from '@/components/ui/card';
 import { useCurrency } from '@/modules/currency/currency-context';
+import { useLanguage } from '@/modules/i18n/language-context';
 import { PROPERTY_TYPE_LABELS, type PublicListingDTO } from '@/modules/listings/types';
 
 export function ListingCard({
@@ -16,6 +17,7 @@ export function ListingCard({
   viewMode?: 'grid' | 'list';
 }) {
   const { formatConverted } = useCurrency();
+  const { vb } = useLanguage();
   const cover = listing.images[0];
   const primaryUnit = listing.units[0];
   const price = formatConverted(listing.startingPriceMinor, listing.startingCurrency);
@@ -119,7 +121,7 @@ export function ListingCard({
                   <p className="font-mono text-[11px] text-muted">{price.secondary}</p>
                 </div>
                 <span className="inline-flex items-center rounded-full bg-obsidian px-4 py-2 text-[12px] font-medium text-white transition-colors group-hover:bg-primary">
-                  View details →
+                  {vb.viewDetails} →
                 </span>
               </div>
             </div>
@@ -201,7 +203,7 @@ export function ListingCard({
                 <p className="mt-0.5 font-mono text-[11px] text-muted">{price.secondary}</p>
               </div>
               <span className="inline-flex items-center rounded-lg bg-[#EAF0F8] px-3 py-1.5 text-[12px] font-semibold text-[#003399] transition-colors group-hover:bg-[#003399] group-hover:text-white">
-                View details
+                {vb.viewDetails}
               </span>
             </div>
           </div>

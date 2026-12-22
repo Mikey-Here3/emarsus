@@ -13,7 +13,7 @@ import { useLanguage } from '@/modules/i18n/language-context';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, vb } = useLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -58,7 +58,7 @@ export default function LoginPage() {
           {error ? <Alert variant="danger">{error}</Alert> : null}
 
           <Input
-            label="Email address"
+            label={t.emailLabel}
             type="email"
             required
             autoComplete="email"
@@ -69,13 +69,13 @@ export default function LoginPage() {
 
           <div className="relative">
             <Input
-              label="Password"
+              label={t.passwordLabel}
               type={showPassword ? 'text' : 'password'}
               required
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
+              placeholder="••••••••"
               className="pr-11"
             />
             <button
@@ -88,7 +88,7 @@ export default function LoginPage() {
             </button>
           </div>
 
-          <div className="flex items-center justify-between text-[13px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
             <span className="inline-flex items-center gap-1.5 text-muted">
               <ShieldCheck className="h-3.5 w-3.5 text-success" aria-hidden="true" />
               HTTP-only session
@@ -97,19 +97,18 @@ export default function LoginPage() {
               href="/forgot-password"
               className="font-medium text-secondary hover:text-on-surface"
             >
-              Forgot password?
+              {t.forgotPassword}
             </Link>
           </div>
 
           <Button type="submit" size="lg" isLoading={loading} className="w-full rounded-full">
-            Log in
+            {vb.navLogin}
           </Button>
         </form>
 
         <div className="mt-6 border-t border-outline pt-5 text-center text-[13px] text-secondary">
-          New to Kwartier?{' '}
           <Link href="/register" className="font-medium text-on-surface underline">
-            Create a Student or Landlord account
+            {t.createAccountLink}
           </Link>
         </div>
       </Card>

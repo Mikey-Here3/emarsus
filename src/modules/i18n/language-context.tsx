@@ -3,19 +3,22 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { DICTIONARIES, type SiteDictionary } from './dictionary';
 import { LANGUAGES, type LanguageCode, type LanguageOption } from './languages';
+import { VISUAL_BRIEF_COPY, type VisualBriefCopy } from './visual-brief-copy';
 
-export { LANGUAGES, type LanguageCode, type LanguageOption, type SiteDictionary };
+export { LANGUAGES, type LanguageCode, type LanguageOption, type SiteDictionary, type VisualBriefCopy };
 
 interface LanguageContextValue {
   lang: LanguageCode;
   setLang: (code: LanguageCode) => void;
   t: SiteDictionary;
+  vb: VisualBriefCopy;
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
   lang: 'en',
   setLang: () => {},
   t: DICTIONARIES.en,
+  vb: VISUAL_BRIEF_COPY.en,
 });
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -44,7 +47,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <LanguageContext.Provider value={{ lang, setLang, t: DICTIONARIES[lang] }}>
+    <LanguageContext.Provider
+      value={{
+        lang,
+        setLang,
+        t: DICTIONARIES[lang],
+        vb: VISUAL_BRIEF_COPY[lang],
+      }}
+    >
       {children}
     </LanguageContext.Provider>
   );

@@ -1,49 +1,54 @@
+'use client';
+
 import Link from 'next/link';
 import { CountryFlag } from '@/components/ui/country-flag';
 import { Container } from '@/components/ui/card';
+import { useLanguage, type LanguageCode } from '@/modules/i18n/language-context';
 import { LANGUAGES } from '@/modules/i18n/languages';
 
-const FOOTER_COLUMNS = [
-  {
-    title: 'Find a Home',
-    links: [
-      { href: '/accommodation', label: 'Browse Accommodation' },
-      { href: '/accommodation/search', label: 'Search with Filters' },
-      { href: '/districts', label: 'Warsaw Districts Guide' },
-      { href: '/student-housing', label: 'Student Housing' },
-    ],
-  },
-  {
-    title: 'Community',
-    links: [
-      { href: '/community', label: 'Student Community' },
-      { href: '/how-it-works', label: 'How It Works' },
-      { href: '/blog', label: 'City Guides' },
-      { href: '/about', label: 'About ErasmusHousing' },
-    ],
-  },
-  {
-    title: 'Landlords',
-    links: [
-      { href: '/landlords', label: 'List Your Property' },
-      { href: '/resources', label: 'Resource Center' },
-      { href: '/institutions', label: 'Universities' },
-      { href: '/register?role=landlord', label: 'Landlord Sign Up' },
-    ],
-  },
-  {
-    title: 'Help & Policies',
-    links: [
-      { href: '/help', label: 'Help Center' },
-      { href: '/faq', label: 'FAQ' },
-      { href: '/contact', label: 'Contact Support' },
-      { href: '/legal/terms', label: 'Terms & Conditions' },
-      { href: '/legal/privacy', label: 'Privacy Policy' },
-    ],
-  },
-];
-
 export function PublicFooter() {
+  const { lang, setLang, vb } = useLanguage();
+
+  const columns = [
+    {
+      title: vb.footerColFind,
+      links: [
+        { href: '/accommodation', label: vb.subBrowseTitle },
+        { href: '/accommodation/search', label: vb.subSearchTitle },
+        { href: '/districts', label: vb.subDistrictsTitle },
+        { href: '/student-housing', label: 'Student Housing' },
+      ],
+    },
+    {
+      title: vb.footerColCommunity,
+      links: [
+        { href: '/community', label: vb.navCommunity },
+        { href: '/how-it-works', label: vb.subHowTitle },
+        { href: '/blog', label: 'City Guides' },
+        { href: '/about', label: vb.subAboutTitle },
+      ],
+    },
+    {
+      title: vb.footerColLandlords,
+      links: [
+        { href: '/landlords', label: vb.navLandlords },
+        { href: '/resources', label: 'Resource Center' },
+        { href: '/institutions', label: 'Universities' },
+        { href: '/register?role=landlord', label: vb.navSignUp },
+      ],
+    },
+    {
+      title: vb.footerColHelp,
+      links: [
+        { href: '/help', label: vb.subHelpTitle },
+        { href: '/faq', label: vb.subFaqTitle },
+        { href: '/contact', label: vb.subContactTitle },
+        { href: '/legal/terms', label: 'Terms & Conditions' },
+        { href: '/legal/privacy', label: 'Privacy Policy' },
+      ],
+    },
+  ];
+
   return (
     <footer className="border-t border-outline bg-neutral text-on-surface pb-20 sm:pb-12">
       <Container className="py-14">
@@ -57,10 +62,7 @@ export function PublicFooter() {
                 ERASMUS HOUSING
               </span>
             </Link>
-            <p className="mt-3 text-[13px] leading-relaxed text-secondary">
-              Student accommodation discovery and student community for international students in
-              Warsaw and Poland. Live the Erasmus dream.
-            </p>
+            <p className="mt-3 text-[13px] leading-relaxed text-secondary">{vb.footerDesc}</p>
             <div className="mt-4 space-y-1 text-[12px] text-secondary">
               <p>Warsaw, Poland</p>
               <p>
@@ -72,20 +74,32 @@ export function PublicFooter() {
                 </a>
               </p>
             </div>
-            <div className="mt-4 flex flex-wrap items-center gap-1.5" aria-label="Available languages">
-              {LANGUAGES.map((l) => (
-                <span
-                  key={l.code}
-                  title={l.label}
-                  className="inline-flex items-center justify-center rounded border border-outline bg-canvas p-1"
-                >
-                  <CountryFlag code={l.code} className="h-3 w-4.5 rounded-[2px]" />
-                </span>
-              ))}
+            {/* Interactive 7-Language Flag Switcher in Footer */}
+            <div className="mt-4 flex flex-wrap items-center gap-1.5" aria-label={vb.navLanguage}>
+              {LANGUAGES.map((l) => {
+                const active = l.code === lang;
+                return (
+                  <button
+                    key={l.code}
+                    type="button"
+                    title={l.label}
+                    aria-label={l.label}
+                    aria-pressed={active}
+                    onClick={() => setLang(l.code as LanguageCode)}
+                    className={`inline-flex items-center justify-center rounded-md border p-1.5 transition-colors cursor-pointer ${
+                      active
+                        ? 'border-[#003399] bg-[#EAF0F8]'
+                        : 'border-outline bg-canvas hover:border-[#003399]/50'
+                    }`}
+                  >
+                    <CountryFlag code={l.code} className="h-3.5 w-5 rounded-[2px]" />
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {FOOTER_COLUMNS.map((col) => (
+          {columns.map((col) => (
             <div key={col.title}>
               <h3 className="font-heading text-[13px] font-semibold uppercase tracking-[0.06em] text-on-surface">
                 {col.title}
@@ -104,8 +118,10 @@ export function PublicFooter() {
         </div>
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-outline pt-6 text-[12px] text-muted">
-          <p>© {new Date().getFullYear()} ErasmusHousing.org. All rights reserved.</p>
-          <p>Independent student accommodation platform — not affiliated with Erasmus+ or ESN.</p>
+          <p>
+            © {new Date().getFullYear()} ErasmusHousing.org. {vb.footerRights}
+          </p>
+          <p>{vb.footerDisclaimer}</p>
         </div>
       </Container>
     </footer>

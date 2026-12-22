@@ -3,13 +3,10 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Home, Users, X } from 'lucide-react';
+import { useLanguage } from '@/modules/i18n/language-context';
 
-/**
- * Persistent Site-Wide Shortcuts (Visual Brief Page 3 & Page 8):
- * 1) "Find me a home" — opens compact enquiry panel requesting monthly budget + email -> POST /api/v1/enquiry
- * 2) "Meet your Erasmus people" — links directly to /community
- */
 export function PersistentShortcuts() {
+  const { vb } = useLanguage();
   const [open, setOpen] = useState(false);
   const [monthlyBudget, setMonthlyBudget] = useState('500');
   const [currency, setCurrency] = useState<'EUR' | 'PLN'>('EUR');
@@ -51,27 +48,25 @@ export function PersistentShortcuts() {
 
   return (
     <div className="fixed right-3 bottom-3 z-40 flex flex-col items-end gap-2 sm:right-5 sm:bottom-5">
-      {/* Compact Enquiry Panel */}
+      {/* Compact Enquiry Panel — Mobile Audited (16px inputs, 44px tap targets) */}
       {open ? (
         <div
           role="dialog"
-          aria-label="Find me a home enquiry"
-          className="mb-1 w-[min(340px,calc(100vw-24px))] rounded-2xl border border-outline bg-neutral p-5 shadow-[0_20px_50px_rgba(23,43,77,0.18)]"
+          aria-label={vb.shortcutFindHome}
+          className="mb-1 w-[min(350px,calc(100vw-24px))] rounded-2xl border border-outline bg-neutral p-5 shadow-[0_20px_50px_rgba(23,43,77,0.18)]"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="font-heading text-[16px] font-semibold text-on-surface">
-                Find me a home
+                {vb.shortcutFindHome}
               </p>
-              <p className="mt-0.5 text-[12px] text-secondary">
-                Share your monthly budget and email — our team will help you narrow down Warsaw options.
-              </p>
+              <p className="mt-0.5 text-[12px] text-secondary">{vb.shortcutFindHomeDesc}</p>
             </div>
             <button
               type="button"
               aria-label="Close enquiry panel"
               onClick={() => setOpen(false)}
-              className="rounded-full p-1 text-secondary hover:bg-surface cursor-pointer"
+              className="rounded-full p-1.5 text-secondary hover:bg-surface cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -91,7 +86,7 @@ export function PersistentShortcuts() {
                 }}
                 className="mt-2.5 text-[12px] font-semibold text-primary underline cursor-pointer"
               >
-                Done
+                OK
               </button>
             </div>
           ) : (
@@ -105,24 +100,25 @@ export function PersistentShortcuts() {
                   htmlFor="shortcut-budget"
                   className="block text-[12px] font-medium text-on-surface"
                 >
-                  Monthly budget
+                  {vb.shortcutBudget}
                 </label>
                 <div className="mt-1 flex gap-2">
                   <input
                     id="shortcut-budget"
                     type="number"
+                    inputMode="numeric"
                     min={100}
                     max={25000}
                     required
                     value={monthlyBudget}
                     onChange={(e) => setMonthlyBudget(e.target.value)}
-                    className="h-10 flex-1 rounded-xl border border-outline bg-canvas px-3 text-[13px] text-on-surface"
+                    className="h-11 min-w-0 flex-1 rounded-xl border border-outline bg-canvas px-3 text-[16px] text-on-surface sm:text-[13px]"
                   />
                   <select
-                    aria-label="Budget currency"
+                    aria-label={vb.navCurrency}
                     value={currency}
                     onChange={(e) => setCurrency(e.target.value as 'EUR' | 'PLN')}
-                    className="h-10 rounded-xl border border-outline bg-canvas px-2.5 text-[13px] font-medium text-on-surface"
+                    className="h-11 rounded-xl border border-outline bg-canvas px-2.5 text-[16px] font-medium text-on-surface sm:text-[13px]"
                   >
                     <option value="EUR">EUR</option>
                     <option value="PLN">PLN</option>
@@ -135,25 +131,26 @@ export function PersistentShortcuts() {
                   htmlFor="shortcut-email"
                   className="block text-[12px] font-medium text-on-surface"
                 >
-                  Your email
+                  {vb.shortcutEmail}
                 </label>
                 <input
                   id="shortcut-email"
                   type="email"
+                  autoComplete="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="student@university.edu"
-                  className="mt-1 h-10 w-full rounded-xl border border-outline bg-canvas px-3 text-[13px] text-on-surface"
+                  className="mt-1 h-11 w-full rounded-xl border border-outline bg-canvas px-3 text-[16px] text-on-surface sm:text-[13px]"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="h-10 w-full rounded-xl bg-primary text-[13px] font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-60 cursor-pointer"
+                className="h-11 w-full rounded-xl bg-primary text-[14px] font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-60 cursor-pointer"
               >
-                {submitting ? 'Sending…' : 'Send enquiry'}
+                {submitting ? vb.shortcutSending : vb.shortcutSend}
               </button>
             </form>
           )}
@@ -168,19 +165,19 @@ export function PersistentShortcuts() {
             setOpen((v) => !v);
             setError(null);
           }}
-          className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-[12px] font-semibold text-white shadow-[0_8px_22px_rgba(40,108,89,0.28)] transition-colors hover:bg-primary-hover sm:h-11 sm:px-4.5 sm:text-[13px] cursor-pointer"
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-3.5 text-[12px] font-semibold text-white shadow-[0_8px_22px_rgba(40,108,89,0.28)] transition-colors hover:bg-primary-hover sm:h-11 sm:px-4.5 sm:text-[13px] cursor-pointer"
         >
-          <Home className="h-4 w-4" aria-hidden="true" />
-          <span>Find me a home</span>
+          <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{vb.shortcutFindHome}</span>
         </button>
 
         <Link
           href="/community"
-          className="inline-flex h-10 items-center gap-2 rounded-full border border-[#003399]/25 bg-[#003399] px-4 text-[12px] font-semibold text-white shadow-[0_8px_22px_rgba(0,51,153,0.25)] transition-colors hover:bg-[#002673] sm:h-11 sm:px-4.5 sm:text-[13px]"
+          className="inline-flex h-10 items-center gap-2 rounded-full border border-[#003399]/25 bg-[#003399] px-3.5 text-[12px] font-semibold text-white shadow-[0_8px_22px_rgba(0,51,153,0.25)] transition-colors hover:bg-[#002673] sm:h-11 sm:px-4.5 sm:text-[13px]"
         >
-          <Users className="h-4 w-4 text-[#FFCC00]" aria-hidden="true" />
-          <span className="hidden sm:inline">Meet your Erasmus people</span>
-          <span className="sm:hidden">Community</span>
+          <Users className="h-4 w-4 shrink-0 text-[#FFCC00]" aria-hidden="true" />
+          <span className="hidden sm:inline">{vb.shortcutCommunity}</span>
+          <span className="sm:hidden">{vb.shortcutCommunityShort}</span>
         </Link>
       </div>
     </div>

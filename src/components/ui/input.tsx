@@ -27,7 +27,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={error || helperText ? messageId : undefined}
           className={cn(
-            'h-[48px] w-full border bg-neutral px-5 text-[14px] font-normal text-on-surface placeholder:text-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/80 focus-visible:border-primary',
+            'h-[48px] w-full border bg-neutral px-4 text-[16px] font-normal text-on-surface placeholder:text-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/80 focus-visible:border-primary sm:px-5 sm:text-[14px]',
             pill ? 'rounded-full' : 'rounded-[12px]',
             error ? 'border-error' : 'border-outline hover:border-secondary/60',
             className,
