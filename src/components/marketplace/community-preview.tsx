@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, MapPin, MessageSquarePlus, X } from 'lucide-react';
-import { useLanguage } from '@/modules/i18n/language-context';
+import { ArrowRight, CheckCircle2, Users, X } from 'lucide-react';
 import {
   addCommunityPost,
   getCommunityPosts,
@@ -11,6 +11,7 @@ import {
   type CommunityCategory,
   type CommunityPost,
 } from '@/modules/community/sample-posts';
+import { useLanguage } from '@/modules/i18n/language-context';
 
 const CATEGORIES: readonly CommunityCategory[] = [
   'Flatmate Search',
@@ -20,8 +21,11 @@ const CATEGORIES: readonly CommunityCategory[] = [
 ];
 
 /**
- * Section 04 — Student Community Preview (Visual Brief Page 5 & Page 8).
- * Connects feed, post creation modal, and post detail/connect modal cleanly.
+ * Section 03 — Student Community Banner matching the client reference image:
+ * - Soft sky-blue (#EBF2FB) rounded 3-part card:
+ *   Left: Real student group photo + bottom-left "Looking for a buddy? Post here." pill
+ *   Center: "Meet your Erasmus people" + ONE deep blue "Join the community →" button
+ *   Right: 3 compact live student posts (click to view/connect)
  */
 export function CommunityPreview() {
   const { vb } = useLanguage();
@@ -30,7 +34,6 @@ export function CommunityPreview() {
   const [connectSent, setConnectSent] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
 
-  // Create form state
   const [authorName, setAuthorName] = useState('');
   const [university, setUniversity] = useState('');
   const [city, setCity] = useState('Warsaw');
@@ -56,90 +59,86 @@ export function CommunityPreview() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header Row */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="font-heading text-[28px] font-bold tracking-tight text-[#172B4D] sm:text-[36px]">
-            {vb.communityTitle}
-          </h2>
-          <p className="mt-1.5 text-[15px] text-secondary">{vb.communityPrompt}</p>
+    <div className="overflow-hidden rounded-[26px] border border-[#D4E2F4] bg-[#EBF2FB] shadow-[0_10px_30px_rgba(10,58,130,0.06)]">
+      <div className="grid items-center gap-6 p-5 sm:p-7 lg:grid-cols-12 lg:gap-8">
+        {/* Left: Real Student Photo + Interactive "Looking for a buddy? Post here." Pill */}
+        <div className="relative lg:col-span-4">
+          <div className="relative aspect-[16/11] w-full overflow-hidden rounded-2xl bg-white shadow-sm">
+            <Image
+              src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80"
+              alt="International Erasmus students talking and smiling outdoors"
+              fill
+              sizes="(max-width: 1024px) 100vw, 33vw"
+              className="object-cover"
+            />
+            <button
+              type="button"
+              onClick={() => setCreateOpen(true)}
+              className="absolute bottom-3 left-3 inline-flex items-center gap-2.5 rounded-xl bg-white/95 px-3.5 py-2 text-left shadow-md transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF0F8] text-[#0A3A82]">
+                <Users className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="leading-tight">
+                <span className="block text-[12px] font-bold text-[#172B4D]">
+                  Looking for a buddy?
+                </span>
+                <span className="block text-[11px] text-secondary">{vb.createStudentPost}</span>
+              </span>
+            </button>
+          </div>
         </div>
 
-        <span className="rounded-full border border-outline bg-canvas px-3 py-1 text-[11px] font-medium text-muted">
-          {vb.samplePostsBadge}
-        </span>
-      </div>
+        {/* Center: Clean Copy + ONE Primary Button (Hick's Law) */}
+        <div className="lg:col-span-4">
+          <p className="inline-flex rounded-full bg-[#DCE9FA] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[#0A3A82]">
+            {vb.navCommunity}
+          </p>
+          <h2 className="mt-3 font-heading text-[26px] font-bold leading-tight tracking-tight text-[#172B4D] text-balance sm:text-[30px]">
+            {vb.heroCommunityCta}
+          </h2>
+          <p className="mt-2.5 text-[14px] leading-relaxed text-[#3B4C66] text-balance">
+            {vb.communityPrompt}
+          </p>
+          <div className="mt-5">
+            <Link
+              href="/community"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#0A3A82] px-5 text-[13.5px] font-semibold text-white transition-all duration-150 hover:bg-[#082d66] active:scale-[0.98]"
+            >
+              <span>{vb.exploreCommunity}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
 
-      {/* Latest Activity Feed */}
-      <div className="space-y-3">
-        {posts.slice(0, 3).map((post) => (
-          <div
-            key={post.id}
-            className="flex flex-col justify-between gap-4 rounded-2xl border border-outline bg-neutral p-5 shadow-[0_4px_16px_rgba(23,43,77,0.04)] transition-colors hover:border-[#003399]/35 sm:flex-row sm:items-center"
-          >
-            <div className="flex items-start gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EAF0F8] font-heading text-[13px] font-bold text-[#003399]">
-                {post.authorInitials}
-              </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted">
-                  <span className="font-semibold text-[#172B4D]">{post.authorName}</span>
-                  <span>·</span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-medium text-[#003399]">
-                    {post.category}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="h-3 w-3" />
-                    {post.city}
-                  </span>
-                  <span>·</span>
-                  <span>{post.postedAtLabel}</span>
-                  {post.isSample ? (
-                    <span className="rounded bg-canvas px-1.5 py-0.5 text-[10px] text-muted">
-                      Sample
-                    </span>
-                  ) : null}
-                </div>
-                <h3 className="mt-1 font-heading text-[17px] font-semibold text-[#172B4D]">
-                  {post.title}
-                </h3>
-                <p className="mt-0.5 text-[13px] text-secondary">{post.excerpt}</p>
-              </div>
-            </div>
-
+        {/* Right: Compact Live Student Activity Feed (Sample labelled) */}
+        <div className="space-y-2.5 lg:col-span-4">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-[11px] font-semibold text-[#475569]">{vb.samplePostsBadge}</span>
+          </div>
+          {posts.slice(0, 3).map((post) => (
             <button
+              key={post.id}
               type="button"
               onClick={() => {
                 setSelectedPost(post);
                 setConnectSent(false);
               }}
-              className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-[#003399]/25 bg-white px-4 py-2 text-[13px] font-semibold text-[#003399] transition-colors hover:bg-[#003399] hover:text-white sm:self-center cursor-pointer"
+              className="flex w-full items-start gap-3 rounded-xl border border-white/80 bg-white/95 p-3 text-left shadow-xs transition-all duration-150 hover:border-[#0A3A82]/35 hover:bg-white cursor-pointer"
             >
-              <span>{vb.viewPost}</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0A3A82] font-heading text-[12px] font-bold text-white">
+                {post.authorInitials}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[12px] font-semibold text-[#172B4D]">
+                  {post.authorName}{' '}
+                  <span className="font-normal text-muted">· {post.postedAtLabel}</span>
+                </p>
+                <p className="mt-0.5 truncate text-[12.5px] text-secondary">{post.title}</p>
+              </div>
             </button>
-          </div>
-        ))}
-      </div>
-
-      {/* Bottom Actions */}
-      <div className="flex flex-wrap items-center gap-3 pt-1">
-        <button
-          type="button"
-          onClick={() => setCreateOpen(true)}
-          className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#286C59] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[#1f5546] cursor-pointer"
-        >
-          <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
-          <span>{vb.createStudentPost}</span>
-        </button>
-        <Link
-          href="/community"
-          className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-outline bg-white px-5 text-[14px] font-semibold text-[#003399] transition-colors hover:border-[#003399]"
-        >
-          <span>{vb.exploreCommunity}</span>
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
+          ))}
+        </div>
       </div>
 
       {/* Post Detail & Connect Modal */}
@@ -152,7 +151,7 @@ export function CommunityPreview() {
           <div className="w-full max-w-lg rounded-2xl border border-outline bg-neutral p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EAF0F8] font-heading text-[13px] font-bold text-[#003399]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0A3A82] font-heading text-[13px] font-bold text-white">
                   {selectedPost.authorInitials}
                 </span>
                 <div>
@@ -182,10 +181,7 @@ export function CommunityPreview() {
             {connectSent ? (
               <div className="mt-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-[13px] text-emerald-900">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
-                <span>
-                  Connection request noted for {selectedPost.authorName}. Sign in to your Student
-                  account once live messaging opens.
-                </span>
+                <span>Connection request noted for {selectedPost.authorName}.</span>
               </div>
             ) : (
               <div className="mt-6 flex flex-wrap justify-end gap-2">
@@ -201,7 +197,7 @@ export function CommunityPreview() {
                   onClick={() => setConnectSent(true)}
                   className="rounded-xl bg-[#286C59] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#1f5546] cursor-pointer"
                 >
-                  Connect with {selectedPost.authorName.split(' ')[0]}
+                  {vb.connectWith} {selectedPost.authorName.split(' ')[0]}
                 </button>
               </div>
             )}
@@ -219,7 +215,7 @@ export function CommunityPreview() {
           <div className="w-full max-w-lg rounded-2xl border border-outline bg-neutral p-6 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="font-heading text-[20px] font-semibold text-[#172B4D]">
-                Create a student post
+                {vb.createStudentPost}
               </h3>
               <button
                 type="button"
@@ -233,76 +229,55 @@ export function CommunityPreview() {
 
             <form onSubmit={handleCreate} className="mt-4 space-y-3.5">
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block space-y-1">
-                  <span className="text-[12px] font-medium text-on-surface">Your name</span>
-                  <input
-                    required
-                    value={authorName}
-                    onChange={(e) => setAuthorName(e.target.value)}
-                    placeholder="Sofia M."
-                    className="h-10 w-full rounded-xl border border-outline bg-canvas px-3 text-[13px]"
-                  />
-                </label>
-                <label className="block space-y-1">
-                  <span className="text-[12px] font-medium text-on-surface">University</span>
-                  <input
-                    value={university}
-                    onChange={(e) => setUniversity(e.target.value)}
-                    placeholder="University of Warsaw"
-                    className="h-10 w-full rounded-xl border border-outline bg-canvas px-3 text-[13px]"
-                  />
-                </label>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block space-y-1">
-                  <span className="text-[12px] font-medium text-on-surface">Category</span>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value as CommunityCategory)}
-                    className="h-10 w-full rounded-xl border border-outline bg-canvas px-3 text-[13px]"
-                  >
-                    {CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block space-y-1">
-                  <span className="text-[12px] font-medium text-on-surface">City</span>
-                  <input
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-outline bg-canvas px-3 text-[13px]"
-                  />
-                </label>
-              </div>
-
-              <label className="block space-y-1">
-                <span className="text-[12px] font-medium text-on-surface">Post title</span>
                 <input
                   required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Looking for a flatmate near Metro M1"
-                  className="h-10 w-full rounded-xl border border-outline bg-canvas px-3 text-[13px]"
+                  value={authorName}
+                  onChange={(e) => setAuthorName(e.target.value)}
+                  placeholder="Your name (e.g. Sofia M.)"
+                  className="h-11 w-full rounded-xl border border-outline bg-canvas px-3 text-[16px] sm:text-[13px]"
                 />
-              </label>
-
-              <label className="block space-y-1">
-                <span className="text-[12px] font-medium text-on-surface">Message</span>
-                <textarea
-                  required
-                  rows={3}
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
-                  placeholder="Share your arrival month, budget, or what kind of flatmate/friends you're looking to meet..."
-                  className="w-full rounded-xl border border-outline bg-canvas p-3 text-[13px]"
+                <input
+                  value={university}
+                  onChange={(e) => setUniversity(e.target.value)}
+                  placeholder="University (e.g. UW)"
+                  className="h-11 w-full rounded-xl border border-outline bg-canvas px-3 text-[16px] sm:text-[13px]"
                 />
-              </label>
-
-              <div className="flex justify-end gap-2 pt-2">
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value as CommunityCategory)}
+                  className="h-11 w-full rounded-xl border border-outline bg-canvas px-3 text-[16px] sm:text-[13px]"
+                >
+                  {CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="City"
+                  className="h-11 w-full rounded-xl border border-outline bg-canvas px-3 text-[16px] sm:text-[13px]"
+                />
+              </div>
+              <input
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Post title"
+                className="h-11 w-full rounded-xl border border-outline bg-canvas px-3 text-[16px] sm:text-[13px]"
+              />
+              <textarea
+                required
+                rows={3}
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                placeholder="Share your arrival month, budget, or flatmate search..."
+                className="w-full rounded-xl border border-outline bg-canvas p-3 text-[16px] sm:text-[13px]"
+              />
+              <div className="flex justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
@@ -314,7 +289,7 @@ export function CommunityPreview() {
                   type="submit"
                   className="rounded-xl bg-[#286C59] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#1f5546] cursor-pointer"
                 >
-                  Publish post
+                  {vb.publishPost}
                 </button>
               </div>
             </form>

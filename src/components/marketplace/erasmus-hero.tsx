@@ -2,28 +2,20 @@
 
 import { useMemo, useState, type FormEvent } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Calendar, Clock, MapPin, Search, Users } from 'lucide-react';
-import { CanvasCurlBackdrop } from '@/components/motion/canvas-curl-backdrop';
-import {
-  MagneticButton,
-  MarkerHighlight,
-  MaskRiseText,
-  RotatingWord,
-  SplitFlapText,
-  SpotlightSurface,
-  SquiggleUnderline,
-} from '@/components/motion/text-effects';
+import { Calendar, Check, MapPin, Search, Users } from 'lucide-react';
+import { MaskRiseText } from '@/components/motion/text-effects';
+import { BlurCrossfadeIcon } from '@/components/motion/ux-interactions';
 import { useLanguage } from '@/modules/i18n/language-context';
-import { getCityConfig, POLAND_CITIES } from '@/modules/locations/catalog';
+import { POLAND_CITIES } from '@/modules/locations/catalog';
 
-const STAY_LENGTH_VALUES = ['3', '5', '6', '10', '12'] as const;
-
-function buildDynamicMoveInMonths(locale: string, chooseLabel: string): { value: string; label: string }[] {
+function buildDynamicMoveInMonths(
+  locale: string,
+  chooseLabel: string,
+): { value: string; label: string }[] {
   const now = new Date();
   const options: { value: string; label: string }[] = [{ value: '', label: chooseLabel }];
-  const formatter = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' });
+  const formatter = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' });
 
   for (let i = 0; i < 12; i++) {
     const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + i, 1));
@@ -37,6 +29,14 @@ function buildDynamicMoveInMonths(locale: string, chooseLabel: string): { value:
   return options;
 }
 
+/**
+ * Full-Bleed Real Photo Hero matching the client visual reference:
+ * - Real student lifestyle photograph (zero decorative blobs, zero gradient text, zero AI badges)
+ * - Clean dark-left scrim for crisp white typography readability
+ * - ONE glass/elevated search bar ("use glass only once") with Stage-the-Focus ring
+ * - Pulse-to-confirm + BlurCrossfadeIcon on Search (Doherty Threshold < 150ms)
+ * - Balanced typography (zero orphan words) + subtle bottom-right corner note
+ */
 export function ErasmusHero() {
   const router = useRouter();
   const { lang, vb } = useLanguage();
@@ -45,227 +45,140 @@ export function ErasmusHero() {
     [lang, vb.fieldChooseMonth],
   );
 
-  const rotatingLines = useMemo(
-    () => [vb.heroRotate1, vb.heroRotate2, vb.heroRotate3] as const,
-    [vb.heroRotate1, vb.heroRotate2, vb.heroRotate3],
-  );
-
   const [city, setCity] = useState('Warsaw');
-  const [district, setDistrict] = useState('');
   const [checkIn, setCheckIn] = useState('');
-  const [stayLength, setStayLength] = useState('5');
-
-  const activeCity = getCityConfig(city);
+  const [guests, setGuests] = useState('1');
+  const [focused, setFocused] = useState(false);
+  const [confirmPulse, setConfirmPulse] = useState(false);
 
   function handleSearch(e: FormEvent) {
     e.preventDefault();
+    setConfirmPulse(true);
     const qs = new URLSearchParams();
     if (city) qs.set('city', city);
-    if (district) qs.set('district', district);
     if (checkIn) qs.set('checkIn', checkIn);
-    if (stayLength) qs.set('stayMonths', stayLength);
-    router.push(`/accommodation/search?${qs.toString()}`);
+    if (guests) qs.set('guests', guests);
+    window.setTimeout(() => {
+      router.push(`/accommodation/search?${qs.toString()}`);
+    }, 120);
   }
 
   return (
-    <section className="relative overflow-hidden border-b border-outline bg-[#F6F4EC] py-8 sm:py-14 lg:py-16">
-      <CanvasCurlBackdrop />
+    <section className="relative min-h-[520px] w-full overflow-hidden bg-[#10233D] sm:min-h-[580px] lg:min-h-[620px]">
+      {/* Real Full-Bleed Student Photography */}
+      <Image
+        src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1800&q=85"
+        alt="Smiling international Erasmus students outdoors in Europe"
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-[70%_25%]"
+      />
 
-      <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-8">
-        {/* Top Editorial Split */}
-        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Left Typography & Interactive Split-Flap */}
-          <div className="min-w-0 lg:col-span-7">
-            <div className="mb-4 flex flex-wrap items-center gap-2.5 sm:mb-5 sm:gap-3">
-              <SplitFlapText text={`${city} · PL`} />
-              <span className="text-[12px] font-medium text-secondary">{vb.heroBoardSub}</span>
-            </div>
+      {/* Restrained Directional Readability Scrim (Left text stays crisp; right photo stays bright & real) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B1D36]/88 via-[#0B1D36]/62 to-[#0B1D36]/18"
+      />
 
-            <h1 className="font-heading text-[34px] font-bold leading-[1.06] tracking-[-0.03em] text-[#172B4D] sm:text-[54px] lg:text-[62px]">
-              <MaskRiseText text={vb.heroTitlePrefix} />{' '}
-              <MarkerHighlight>{vb.heroTitleHighlight}</MarkerHighlight>{' '}
-              {vb.heroTitleSuffix !== '.' ? <MaskRiseText text={vb.heroTitleSuffix} /> : '.'}
-            </h1>
+      <div className="relative z-10 mx-auto flex min-h-[520px] max-w-[1280px] flex-col justify-center px-4 py-12 sm:min-h-[580px] sm:px-8 lg:min-h-[620px]">
+        <div className="max-w-[660px]">
+          {/* Editorial Italic Accent */}
+          <p className="font-editorial text-[22px] italic leading-tight text-[#FFCC00] sm:text-[26px]">
+            {vb.heroTitlePrefix} {vb.heroTitleHighlight} {vb.heroTitleSuffix}
+          </p>
 
-            <p className="mt-3.5 font-heading text-[18px] font-semibold leading-snug text-[#172B4D] sm:mt-4 sm:text-[25px]">
-              {vb.heroSubheadline}
-            </p>
+          {/* Bold White Headline — Text-Balance kills orphan words, zero gradient text */}
+          <h1 className="mt-3 font-heading text-[36px] font-bold leading-[1.06] tracking-[-0.025em] text-white text-balance sm:text-[52px] lg:text-[58px]">
+            <MaskRiseText text={vb.heroSubheadline} />
+          </h1>
 
-            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[#475569] sm:text-[16px]">
-              <RotatingWord
-                words={rotatingLines}
-                className="font-semibold text-[#003399]"
-              />{' '}
-              <SquiggleUnderline color="#286C59" className="font-medium text-[#172B4D]">
-                {vb.heroBeginning}
-              </SquiggleUnderline>
-            </p>
+          {/* Clear Supporting Line */}
+          <p className="mt-4 text-[15px] leading-relaxed text-white/90 text-balance sm:text-[17px]">
+            {vb.heroRotate1} {vb.heroRotate2} {vb.heroRotate3}
+          </p>
 
-            {/* First-screen Community Invitation */}
-            <div className="mt-6 flex flex-wrap items-center gap-3.5 sm:mt-7 sm:gap-4">
-              <Link
-                href="/community"
-                className="group inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#003399]/25 bg-white px-5 py-2.5 text-[13px] font-semibold text-[#003399] shadow-xs transition-all hover:border-[#003399] hover:bg-[#003399] hover:text-white"
-              >
-                <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{vb.heroCommunityCta}</span>
-                <ArrowRight
-                  className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </Link>
-
-              <Link
-                href="/accommodation"
-                className="text-[13px] font-semibold text-[#172B4D] underline decoration-[#286C59]/60 underline-offset-4 transition-colors hover:text-[#286C59]"
-              >
-                {vb.heroBrowseWarsaw}
-              </Link>
-            </div>
-          </div>
-
-          {/* Right Clean Architectural Photography */}
-          <div className="lg:col-span-5">
-            <div className="grid grid-cols-12 gap-2.5 sm:gap-3">
-              <div className="relative col-span-12 aspect-[16/10] overflow-hidden rounded-[20px] border border-white/90 bg-white shadow-[0_18px_45px_rgba(23,43,77,0.1)] sm:rounded-[22px]">
-                <Image
-                  src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=80"
-                  alt="Sunlit furnished student studio in Warsaw"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 44vw"
-                  className="object-cover transition-transform duration-700 hover:scale-[1.03]"
-                />
-              </div>
-              <div className="relative col-span-7 aspect-[16/10] overflow-hidden rounded-[16px] border border-white/90 bg-white shadow-[0_10px_28px_rgba(23,43,77,0.08)] sm:rounded-[18px]">
-                <Image
-                  src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80"
-                  alt="International students connecting and studying together"
-                  fill
-                  sizes="(max-width: 1024px) 60vw, 25vw"
-                  className="object-cover transition-transform duration-700 hover:scale-[1.03]"
-                />
-              </div>
-              <div className="relative col-span-5 aspect-[16/10] overflow-hidden rounded-[16px] border border-white/90 bg-white shadow-[0_10px_28px_rgba(23,43,77,0.08)] sm:rounded-[18px]">
-                <Image
-                  src="https://images.unsplash.com/photo-1519197924294-4ba991a11128?auto=format&fit=crop&w=800&q=80"
-                  alt="Warsaw city center streets and architecture"
-                  fill
-                  sizes="(max-width: 1024px) 40vw, 18vw"
-                  className="object-cover transition-transform duration-700 hover:scale-[1.03]"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Full-Width Spotlight Search Bar — Audited for Mobile (16px font prevents iOS zoom, 48px tap targets) */}
-        <SpotlightSurface className="mt-8 rounded-[22px] border border-outline bg-white p-4 shadow-[0_16px_44px_rgba(23,43,77,0.08)] sm:mt-10 sm:rounded-[24px] sm:p-6">
+          {/* THE Single Glass Search Pill (Stage the Focus + Fitts's Law + Pulse to Confirm) */}
           <form
             onSubmit={handleSearch}
-            className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_0.9fr_auto] lg:items-end"
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            className={`mt-7 rounded-2xl border bg-white/95 p-2 shadow-[0_20px_50px_rgba(6,22,48,0.34)] backdrop-blur-md transition-all duration-200 sm:rounded-full ${
+              focused ? 'border-[#FFCC00] ring-4 ring-[#FFCC00]/25' : 'border-white/70'
+            }`}
           >
-            <div className="min-w-0">
-              <label
-                htmlFor="hero-city"
-                className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.07em] text-muted"
-              >
-                <MapPin className="h-3.5 w-3.5 text-[#003399]" aria-hidden="true" />
-                {vb.fieldCity}
-              </label>
-              <select
-                id="hero-city"
-                value={city}
-                onChange={(e) => {
-                  setCity(e.target.value);
-                  setDistrict('');
-                }}
-                className="mt-1.5 h-12 w-full rounded-xl border border-outline bg-[#F6F4EC]/70 px-3.5 text-[16px] font-medium text-[#172B4D] transition-colors focus:border-[#003399] focus:bg-white focus:outline-none sm:text-[14px]"
-              >
-                {POLAND_CITIES.map((c) => (
-                  <option key={c.name} value={c.name}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1.1fr_1fr_0.9fr_auto] sm:items-center sm:gap-0">
+              {/* Where to? */}
+              <div className="flex min-w-0 items-center gap-2 px-3 py-1 sm:border-r sm:border-outline">
+                <MapPin className="h-4 w-4 shrink-0 text-[#0A3A82]" aria-hidden="true" />
+                <select
+                  aria-label={vb.fieldCity}
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className="h-10 w-full min-w-0 bg-transparent text-[16px] font-medium text-[#172B4D] focus:outline-none sm:text-[14px]"
+                >
+                  {POLAND_CITIES.map((c) => (
+                    <option key={c.name} value={c.name}>
+                      {c.name}, Poland
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div className="min-w-0">
-              <label
-                htmlFor="hero-district"
-                className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.07em] text-muted"
-              >
-                <MapPin className="h-3.5 w-3.5 text-[#286C59]" aria-hidden="true" />
-                {vb.fieldDistrict}
-              </label>
-              <select
-                id="hero-district"
-                value={district}
-                onChange={(e) => setDistrict(e.target.value)}
-                className="mt-1.5 h-12 w-full rounded-xl border border-outline bg-[#F6F4EC]/70 px-3.5 text-[16px] font-medium text-[#172B4D] transition-colors focus:border-[#003399] focus:bg-white focus:outline-none sm:text-[14px]"
-              >
-                <option value="">{vb.fieldAllDistricts}</option>
-                {activeCity.districts.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </div>
+              {/* When? (Dynamic Move-In Month) */}
+              <div className="flex min-w-0 items-center gap-2 px-3 py-1 sm:border-r sm:border-outline">
+                <Calendar className="h-4 w-4 shrink-0 text-[#0A3A82]" aria-hidden="true" />
+                <select
+                  aria-label={vb.fieldMoveIn}
+                  value={checkIn}
+                  onChange={(e) => setCheckIn(e.target.value)}
+                  className="h-10 w-full min-w-0 bg-transparent text-[16px] font-medium text-[#172B4D] focus:outline-none sm:text-[14px]"
+                >
+                  {moveInOptions.map((m) => (
+                    <option key={m.value || 'any'} value={m.value}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div className="min-w-0">
-              <label
-                htmlFor="hero-movein"
-                className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.07em] text-muted"
-              >
-                <Calendar className="h-3.5 w-3.5 text-[#003399]" aria-hidden="true" />
-                {vb.fieldMoveIn}
-              </label>
-              <select
-                id="hero-movein"
-                value={checkIn}
-                onChange={(e) => setCheckIn(e.target.value)}
-                className="mt-1.5 h-12 w-full rounded-xl border border-outline bg-[#F6F4EC]/70 px-3.5 text-[16px] font-medium text-[#172B4D] transition-colors focus:border-[#003399] focus:bg-white focus:outline-none sm:text-[14px]"
-              >
-                {moveInOptions.map((m) => (
-                  <option key={m.value || 'any'} value={m.value}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+              {/* Students */}
+              <div className="flex min-w-0 items-center gap-2 px-3 py-1">
+                <Users className="h-4 w-4 shrink-0 text-[#0A3A82]" aria-hidden="true" />
+                <select
+                  aria-label="Students"
+                  value={guests}
+                  onChange={(e) => setGuests(e.target.value)}
+                  className="h-10 w-full min-w-0 bg-transparent text-[16px] font-medium text-[#172B4D] focus:outline-none sm:text-[14px]"
+                >
+                  <option value="1">1 Student</option>
+                  <option value="2">2 Students</option>
+                  <option value="3">3+ Students</option>
+                </select>
+              </div>
 
-            <div className="min-w-0">
-              <label
-                htmlFor="hero-stay"
-                className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.07em] text-muted"
+              {/* Single Bold Yellow Search Button */}
+              <button
+                type="submit"
+                className={`inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#FFCC00] px-6 text-[15px] font-bold text-[#172B4D] transition-all duration-150 hover:bg-[#ffd633] active:scale-[0.97] sm:h-11 sm:w-auto sm:rounded-full sm:text-[14px] cursor-pointer ${
+                  confirmPulse ? 'scale-[0.97] ring-4 ring-[#FFCC00]/50' : ''
+                }`}
               >
-                <Clock className="h-3.5 w-3.5 text-[#286C59]" aria-hidden="true" />
-                {vb.fieldStayLength}
-              </label>
-              <select
-                id="hero-stay"
-                value={stayLength}
-                onChange={(e) => setStayLength(e.target.value)}
-                className="mt-1.5 h-12 w-full rounded-xl border border-outline bg-[#F6F4EC]/70 px-3.5 text-[16px] font-medium text-[#172B4D] transition-colors focus:border-[#003399] focus:bg-white focus:outline-none sm:text-[14px]"
-              >
-                {STAY_LENGTH_VALUES.map((val) => (
-                  <option key={val} value={val}>
-                    {val} {vb.monthsUnit}
-                  </option>
-                ))}
-              </select>
+                <BlurCrossfadeIcon
+                  active={confirmPulse}
+                  inactiveIcon={<Search className="h-4 w-4" aria-hidden="true" />}
+                  activeIcon={<Check className="h-4 w-4 text-[#286C59]" aria-hidden="true" />}
+                />
+                <span>{vb.ctaFindMyHome}</span>
+              </button>
             </div>
-
-            <MagneticButton
-              type="submit"
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#286C59] px-7 text-[15px] font-semibold text-white shadow-[0_8px_22px_rgba(40,108,89,0.24)] hover:bg-[#1f5546] sm:col-span-2 sm:text-[14px] lg:col-span-1 lg:w-auto"
-            >
-              <Search className="h-4 w-4" aria-hidden="true" />
-              <span>{vb.ctaFindMyHome}</span>
-            </MagneticButton>
           </form>
-        </SpotlightSurface>
+        </div>
+
+        {/* Subtle Bottom-Right Corner Editorial Note (Reference Image Detail) */}
+        <p className="mt-8 hidden max-w-[230px] self-end text-right font-editorial text-[16px] italic leading-snug text-white/90 drop-shadow-sm lg:block">
+          {vb.heroBeginning}
+        </p>
       </div>
     </section>
   );
