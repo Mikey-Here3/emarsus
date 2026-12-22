@@ -11,6 +11,12 @@ import {
 import { CommunityPreview } from '@/components/marketplace/community-preview';
 import { ErasmusHero } from '@/components/marketplace/erasmus-hero';
 import { ListingCard } from '@/components/marketplace/listing-card';
+import {
+  MarkerHighlight,
+  SpotlightSurface,
+  SquiggleUnderline,
+  StrikeAndReplace,
+} from '@/components/motion/text-effects';
 import { Container } from '@/components/ui/card';
 import { PublicListingService } from '@/server/services/public-listing.service';
 
@@ -71,35 +77,36 @@ const TRUST_ITEMS = [
 ];
 
 /**
- * ErasmusHousing.org Homepage — Strictly follows the 6-section Developer Visual Brief:
+ * ErasmusHousing.org Homepage — Exact 6-section Developer Visual Brief scope:
  * 01 Brand Header (rendered in PublicLayout)
  * 02 Hero (ErasmusHero)
  * 03 Featured Listings (3-column desktop, 2-column tablet, 1-column mobile)
  * 04 Student Community
  * 05 How ErasmusHousing Works (3 equal photo columns)
- * 06 Trust and Benefits (Warm Ivory #F6F4EC, final homepage section)
+ * 06 Trust and Benefits (Warm Ivory #F6F4EC — final homepage section)
  */
 export default async function HomePage() {
   const { items: featuredListings, source } = await PublicListingService.getFeaturedPublished(3);
 
   return (
     <div className="bg-neutral">
-      {/* 02 · Hero Section (separate from the European Blue brand header strip) */}
+      {/* 02 · Hero Section */}
       <ErasmusHero />
 
-      {/* 03 · Featured Listings (3-column desktop, 2-column tablet, 1-column mobile) */}
-      <section className="border-t border-outline bg-neutral py-14 sm:py-20">
+      {/* 03 · Featured Listings */}
+      <section className="bg-neutral py-16 sm:py-22">
         <Container>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="font-heading text-[30px] font-bold tracking-tight text-[#172B4D] sm:text-[36px]">
-                Find a place to call home
+              <h2 className="font-heading text-[30px] font-bold tracking-tight text-[#172B4D] sm:text-[38px]">
+                Find a place to{' '}
+                <SquiggleUnderline color="#286C59">call home</SquiggleUnderline>
               </h2>
-              <p className="mt-1 text-[15px] text-secondary">Featured student accommodation</p>
+              <p className="mt-1.5 text-[15px] text-secondary">Featured student accommodation</p>
             </div>
             <Link
               href="/accommodation"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-outline bg-white px-4 py-2.5 text-[13px] font-semibold text-[#003399] transition-colors hover:border-[#003399]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-outline bg-white px-4 py-2.5 text-[13px] font-semibold text-[#003399] transition-colors hover:border-[#003399] hover:bg-[#003399] hover:text-white"
             >
               <span>Browse all accommodation</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -122,37 +129,38 @@ export default async function HomePage() {
       </section>
 
       {/* 04 · Student Community */}
-      <section className="border-t border-outline bg-[#F6F4EC] py-14 sm:py-20">
+      <section className="border-t border-outline bg-[#F6F4EC] py-16 sm:py-22">
         <Container>
           <CommunityPreview />
         </Container>
       </section>
 
-      {/* 05 · How ErasmusHousing Works (3 equal columns with photography) */}
-      <section className="border-t border-outline bg-neutral py-14 sm:py-20">
+      {/* 05 · How ErasmusHousing Works */}
+      <section className="border-t border-outline bg-neutral py-16 sm:py-22">
         <Container>
           <div className="max-w-2xl">
-            <h2 className="font-heading text-[30px] font-bold tracking-tight text-[#172B4D] sm:text-[36px]">
-              From &lsquo;Where to?&rsquo; to &lsquo;I&apos;m home!&rsquo;
+            <h2 className="font-heading text-[30px] font-bold tracking-tight text-[#172B4D] sm:text-[38px]">
+              From &lsquo;Where to?&rsquo; to{' '}
+              <MarkerHighlight>&lsquo;I&apos;m home!&rsquo;</MarkerHighlight>
             </h2>
-            <p className="mt-1.5 text-[15px] text-secondary">
+            <p className="mt-2 text-[15px] text-secondary">
               Your journey has a beginning. Let&apos;s make it a good one.
             </p>
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
             {HOW_IT_WORKS_STEPS.map((step) => (
-              <article
+              <SpotlightSurface
                 key={step.code}
-                className="flex flex-col overflow-hidden rounded-2xl border border-outline bg-[#F6F4EC]/60"
+                className="flex flex-col rounded-2xl border border-outline bg-[#F6F4EC]/70 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(23,43,77,0.08)]"
               >
-                <div className="relative aspect-[16/10] w-full bg-surface">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface">
                   <Image
                     src={step.image}
                     alt={step.alt}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover"
+                    className="object-cover transition-transform duration-700 hover:scale-105"
                   />
                 </div>
                 <div className="flex flex-1 flex-col p-6">
@@ -164,7 +172,7 @@ export default async function HomePage() {
                   </h3>
                   <p className="mt-2 text-[14px] leading-relaxed text-secondary">{step.body}</p>
                 </div>
-              </article>
+              </SpotlightSurface>
             ))}
           </div>
 
@@ -175,15 +183,18 @@ export default async function HomePage() {
       </section>
 
       {/* 06 · Trust and Benefits (FINAL Homepage Section — Warm Ivory #F6F4EC) */}
-      <section className="border-t border-outline bg-[#F6F4EC] py-14 sm:py-20">
+      <section className="border-t border-outline bg-[#F6F4EC] py-16 sm:py-22">
         <Container>
           <div className="max-w-3xl">
-            <h2 className="font-heading text-[30px] font-bold tracking-tight text-[#172B4D] sm:text-[36px]">
+            <h2 className="font-heading text-[30px] font-bold tracking-tight text-[#172B4D] sm:text-[38px]">
               Your Erasmus journey, supported at every step.
             </h2>
-            <p className="mt-2 text-[15px] leading-relaxed text-secondary">
-              Finding accommodation abroad should be simple, transparent and secure. We&apos;re here
-              to help you make informed decisions with confidence.
+            <p className="mt-2.5 text-[15px] leading-relaxed text-secondary">
+              <StrikeAndReplace
+                oldWord="Guesswork and hidden fees"
+                newWord="Simple, transparent and secure discovery."
+              />{' '}
+              We&apos;re here to help you make informed decisions with confidence.
             </p>
           </div>
 
@@ -191,22 +202,26 @@ export default async function HomePage() {
             {TRUST_ITEMS.map((item) => {
               const Icon = item.icon;
               return (
-                <div
+                <SpotlightSurface
                   key={item.title}
-                  className="flex items-start gap-4 rounded-2xl border border-outline bg-neutral p-6 shadow-[0_4px_16px_rgba(23,43,77,0.03)]"
+                  className="rounded-2xl border border-outline bg-neutral p-6 shadow-[0_4px_16px_rgba(23,43,77,0.03)] transition-colors hover:border-[#003399]/30"
                 >
-                  <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.accent}`}
-                  >
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3 className="font-heading text-[17px] font-semibold text-[#172B4D]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1.5 text-[14px] leading-relaxed text-secondary">{item.body}</p>
+                  <div className="flex items-start gap-4">
+                    <span
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.accent}`}
+                    >
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h3 className="font-heading text-[17px] font-semibold text-[#172B4D]">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1.5 text-[14px] leading-relaxed text-secondary">
+                        {item.body}
+                      </p>
+                    </div>
                   </div>
-                </div>
+                </SpotlightSurface>
               );
             })}
           </div>

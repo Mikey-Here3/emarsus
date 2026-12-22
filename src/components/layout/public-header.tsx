@@ -12,13 +12,20 @@ import {
   ChevronDown,
   ClipboardCheck,
   Compass,
+  HelpCircle,
+  Home,
   LayoutDashboard,
+  LifeBuoy,
   LogOut,
+  Map,
   Menu,
+  MessageSquare,
   PlusCircle,
+  Search,
   Settings,
   ShieldCheck,
   User,
+  Users,
   X,
 } from 'lucide-react';
 import { CountryFlag } from '@/components/ui/country-flag';
@@ -36,6 +43,7 @@ interface SubMenuItem {
   href: string;
   label: string;
   desc: string;
+  icon: typeof Home;
 }
 
 interface NavGroup {
@@ -96,7 +104,7 @@ function CurrencySwitcher() {
     <div
       role="group"
       aria-label="Display currency"
-      className="inline-flex h-9 items-center rounded-full border border-white/25 bg-white/10 p-0.5 text-[11px] font-semibold text-white"
+      className="inline-flex h-9 items-center rounded-full border border-white/20 bg-white/10 p-0.5 text-[11px] font-semibold text-white"
     >
       {(['EUR', 'PLN'] as const).map((c) => {
         const active = currency === c;
@@ -106,7 +114,7 @@ function CurrencySwitcher() {
             type="button"
             onClick={() => setCurrency(c)}
             className={`rounded-full px-2.5 py-1 transition-colors cursor-pointer ${
-              active ? 'bg-white text-[#003399]' : 'text-white/85 hover:text-white'
+              active ? 'bg-white text-[#003399] shadow-xs' : 'text-white/80 hover:text-white'
             }`}
           >
             {c}
@@ -145,7 +153,7 @@ function FlagLanguageSwitcher() {
         aria-expanded={open}
         aria-haspopup="listbox"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-2.5 text-white transition-colors hover:bg-white/20 cursor-pointer"
+        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 text-white transition-colors hover:bg-white/20 cursor-pointer"
       >
         <CountryFlag code={lang} className="h-3.5 w-5 rounded-[2px]" />
         <ChevronDown
@@ -157,7 +165,7 @@ function FlagLanguageSwitcher() {
       {open ? (
         <div
           role="listbox"
-          className="absolute top-[calc(100%+8px)] right-0 z-50 w-44 overflow-hidden rounded-2xl border border-outline bg-neutral p-1.5 shadow-[0_18px_40px_rgba(23,43,77,0.18)]"
+          className="absolute top-[calc(100%+10px)] right-0 z-50 w-44 overflow-hidden rounded-2xl border border-outline bg-neutral p-1.5 shadow-[0_20px_50px_rgba(23,43,77,0.18)]"
         >
           {LANGUAGES.map((opt) => {
             const active = opt.code === lang;
@@ -230,7 +238,7 @@ function UserProfileMenu({ user }: { user: HeaderUser }) {
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-9 items-center gap-2 rounded-full border border-white/25 bg-white/12 pl-1 pr-3 text-[13px] font-medium text-white hover:bg-white/20 cursor-pointer"
+        className="inline-flex h-9 items-center gap-2 rounded-full border border-white/25 bg-white/12 pl-1 pr-3 text-[13px] font-medium text-white transition-colors hover:bg-white/20 cursor-pointer"
       >
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FFCC00] text-[11px] font-bold text-[#172B4D]">
           {getInitials(user.fullName)}
@@ -245,7 +253,7 @@ function UserProfileMenu({ user }: { user: HeaderUser }) {
       {open ? (
         <div
           role="menu"
-          className="absolute top-[calc(100%+8px)] right-0 z-50 w-60 overflow-hidden rounded-2xl border border-outline bg-neutral p-2 shadow-[0_20px_50px_rgba(23,43,77,0.18)]"
+          className="absolute top-[calc(100%+10px)] right-0 z-50 w-60 overflow-hidden rounded-2xl border border-outline bg-neutral p-2 shadow-[0_20px_50px_rgba(23,43,77,0.18)]"
         >
           <div className="border-b border-outline px-3 py-2">
             <p className="truncate text-[13px] font-semibold text-on-surface">{user.fullName}</p>
@@ -287,8 +295,8 @@ function UserProfileMenu({ user }: { user: HeaderUser }) {
 }
 
 /**
- * European Blue (#003399) Brand Header Strip with subtle European Yellow (#FFCC00) rule,
- * strictly separate from the Hero image per ErasmusHousing Developer Visual Brief (Page 2 & 3).
+ * Impactful European Blue (#003399) Navigation Bar with integrated scroll-progress accent bar,
+ * clean icon-backed dropdown menus, and zero hydration traps.
  */
 export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser | null }) {
   const pathname = usePathname();
@@ -296,6 +304,8 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
   const { t } = useLanguage();
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLElement>(null);
 
   const navGroups: NavGroup[] = [
@@ -304,10 +314,24 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
       label: 'Find a Home',
       href: '/accommodation',
       children: [
-        { href: '/accommodation', label: 'Browse Accommodation', desc: 'Rooms, studios & shared flats in Warsaw' },
-        { href: '/accommodation/search', label: 'Search with Filters', desc: 'Filter by district, budget & stay length' },
-        { href: '/districts', label: 'Warsaw Districts Guide', desc: 'Compare campuses & metro connections' },
-        { href: '/landlords', label: 'For Landlords', desc: 'List your student property on ErasmusHousing' },
+        {
+          href: '/accommodation',
+          label: 'Browse Accommodation',
+          desc: 'Rooms, studios & shared flats in Warsaw',
+          icon: Home,
+        },
+        {
+          href: '/accommodation/search',
+          label: 'Search with Filters',
+          desc: 'Filter by district, budget & stay length',
+          icon: Search,
+        },
+        {
+          href: '/districts',
+          label: 'Warsaw Districts Guide',
+          desc: 'Compare campuses & metro corridors',
+          icon: Map,
+        },
       ],
     },
     {
@@ -316,15 +340,45 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
       href: '/community',
     },
     {
+      id: 'landlords',
+      label: 'For Landlords',
+      href: '/landlords',
+    },
+    {
       id: 'help',
       label: 'Help',
       href: '/help',
       children: [
-        { href: '/how-it-works', label: 'How ErasmusHousing Works', desc: 'Step-by-step discovery and booking' },
-        { href: '/help', label: 'Help Center', desc: 'Student and landlord guidance' },
-        { href: '/faq', label: 'FAQ', desc: 'Answers on pricing, deposits & holds' },
-        { href: '/about', label: 'About ErasmusHousing', desc: 'Our mission and Warsaw operations' },
-        { href: '/contact', label: 'Contact Support', desc: 'Reach our support team' },
+        {
+          href: '/how-it-works',
+          label: 'How ErasmusHousing Works',
+          desc: 'Step-by-step discovery and booking',
+          icon: Compass,
+        },
+        {
+          href: '/help',
+          label: 'Help Center',
+          desc: 'Student and landlord guidance',
+          icon: HelpCircle,
+        },
+        {
+          href: '/faq',
+          label: 'FAQ',
+          desc: 'Answers on pricing, deposits & holds',
+          icon: MessageSquare,
+        },
+        {
+          href: '/about',
+          label: 'About ErasmusHousing',
+          desc: 'Our mission and Warsaw operations',
+          icon: Users,
+        },
+        {
+          href: '/contact',
+          label: 'Contact Support',
+          desc: 'Speak directly with our team',
+          icon: LifeBuoy,
+        },
       ],
     },
   ];
@@ -333,6 +387,26 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
     setOpenMenuId(null);
     setMobileOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        const y = window.scrollY;
+        setScrolled(y > 16);
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        setScrollProgress(Math.min(1, Math.max(0, y / max)));
+      });
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
 
   useEffect(() => {
     const onOutside = (e: MouseEvent) => {
@@ -359,27 +433,36 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b-[3px] border-[#FFCC00] bg-[#003399] text-white shadow-sm">
-      <div className="mx-auto flex h-[70px] max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-8">
-        {/* Left Brand Wordmark */}
+    <header
+      className={`sticky top-0 z-40 w-full bg-[#003399] text-white transition-shadow duration-300 ${
+        scrolled ? 'shadow-[0_12px_32px_rgba(0,30,90,0.22)]' : ''
+      }`}
+    >
+      <div className="mx-auto flex h-[74px] max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-8">
+        {/* Left Brand Lockup */}
         <Link
           href="/"
-          className="inline-flex shrink-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCC00] rounded-lg"
+          className="group inline-flex shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCC00]"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFCC00] font-heading text-[15px] font-bold text-[#003399]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFCC00] font-heading text-[15px] font-extrabold tracking-tight text-[#003399] shadow-xs transition-transform duration-200 group-hover:scale-105">
             EH
           </span>
-          <span className="font-heading text-[18px] font-bold tracking-[0.04em] text-white sm:text-[20px]">
-            ERASMUS HOUSING
+          <span className="flex flex-col leading-none">
+            <span className="font-heading text-[17px] font-bold tracking-[0.05em] text-white sm:text-[18px]">
+              ERASMUS HOUSING
+            </span>
+            <span className="mt-0.5 hidden text-[10px] font-medium tracking-[0.12em] text-white/70 uppercase sm:block">
+              Warsaw · Student Living &amp; Community
+            </span>
           </span>
         </Link>
 
-        {/* Primary Navigation: Find a Home · Community · Help */}
+        {/* Center Primary Navigation */}
         <nav
           ref={navRef}
           aria-label="Primary"
           onMouseLeave={() => setOpenMenuId(null)}
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] p-1 lg:flex"
         >
           {navGroups.map((group) => {
             const isOpen = openMenuId === group.id;
@@ -395,9 +478,9 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
                 <Link
                   key={group.id}
                   href={group.href}
-                  className={`rounded-full px-4 py-2 text-[14px] font-medium transition-colors ${
+                  className={`rounded-full px-4 py-1.5 text-[13.5px] font-medium transition-colors ${
                     isActive
-                      ? 'bg-white/18 text-white'
+                      ? 'bg-white text-[#003399] shadow-xs'
                       : 'text-white/90 hover:bg-white/12 hover:text-white'
                   }`}
                 >
@@ -417,9 +500,9 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
                   aria-expanded={isOpen}
                   aria-haspopup="menu"
                   onClick={() => setOpenMenuId((cur) => (cur === group.id ? null : group.id))}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-medium transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13.5px] font-medium transition-colors cursor-pointer ${
                     isActive || isOpen
-                      ? 'bg-white/18 text-white'
+                      ? 'bg-white text-[#003399] shadow-xs'
                       : 'text-white/90 hover:bg-white/12 hover:text-white'
                   }`}
                 >
@@ -431,28 +514,35 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
                 </button>
 
                 {isOpen ? (
-                  <div className="absolute top-full left-1/2 z-50 w-72 -translate-x-1/2 pt-2">
+                  <div className="absolute top-full left-1/2 z-50 w-80 -translate-x-1/2 pt-3">
                     <div
                       role="menu"
-                      className="overflow-hidden rounded-2xl border border-outline bg-neutral p-2 text-on-surface shadow-[0_20px_50px_rgba(23,43,77,0.18)]"
+                      className="overflow-hidden rounded-2xl border border-outline bg-neutral p-2 text-on-surface shadow-[0_24px_60px_rgba(23,43,77,0.2)]"
                     >
-                      {group.children.map((item) => (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          role="menuitem"
-                          onClick={() => setOpenMenuId(null)}
-                          className="group flex items-start justify-between gap-2 rounded-xl px-3.5 py-2.5 transition-colors hover:bg-surface"
-                        >
-                          <div>
-                            <p className="text-[13px] font-semibold text-on-surface group-hover:text-[#003399]">
-                              {item.label}
-                            </p>
-                            <p className="mt-0.5 text-[11px] leading-snug text-muted">{item.desc}</p>
-                          </div>
-                          <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted opacity-0 transition-opacity group-hover:opacity-100" />
-                        </Link>
-                      ))}
+                      {group.children.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            role="menuitem"
+                            onClick={() => setOpenMenuId(null)}
+                            className="group flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-surface"
+                          >
+                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF0F8] text-[#003399] transition-colors group-hover:bg-[#003399] group-hover:text-white">
+                              <Icon className="h-4 w-4" aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-[13px] font-semibold text-on-surface group-hover:text-[#003399]">
+                                {item.label}
+                              </p>
+                              <p className="mt-0.5 text-[11px] leading-snug text-muted">
+                                {item.desc}
+                              </p>
+                            </div>
+                          </Link>
+                        );
+                      })}
                     </div>
                   </div>
                 ) : null}
@@ -461,7 +551,7 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
           })}
         </nav>
 
-        {/* Right Controls: Currency + Language + Auth / Profile */}
+        {/* Right Controls */}
         <div className="hidden items-center gap-2 lg:flex">
           <CurrencySwitcher />
           <FlagLanguageSwitcher />
@@ -472,13 +562,13 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
             <>
               <Link
                 href="/login"
-                className="rounded-full px-3.5 py-2 text-[13px] font-medium text-white/95 hover:bg-white/12"
+                className="rounded-full px-3.5 py-2 text-[13px] font-medium text-white/95 transition-colors hover:bg-white/12"
               >
                 {t.navLogin}
               </Link>
               <Link
                 href="/register"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#286C59] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1f5546]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#286C59] px-4 text-[13px] font-semibold text-white shadow-xs transition-all hover:bg-[#1f5546] hover:shadow-md"
               >
                 <span>{t.navSignUp}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -503,46 +593,36 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
         </div>
       </div>
 
+      {/* Bottom European Yellow Rule + Live Scroll Progress Rail */}
+      <div className="relative h-[3px] w-full bg-[#FFCC00]/35">
+        <div
+          aria-hidden="true"
+          style={{ transform: `scaleX(${Math.max(0.08, scrollProgress)})` }}
+          className="h-full w-full origin-left bg-[#FFCC00] transition-transform duration-100"
+        />
+      </div>
+
       {/* Mobile Drawer */}
       {mobileOpen ? (
         <div className="border-t border-white/15 bg-neutral px-4 py-5 text-on-surface shadow-xl lg:hidden">
           <div className="mx-auto max-w-[1280px] space-y-4">
             <div className="grid gap-1.5">
-              <Link
-                href="/accommodation"
-                onClick={() => setMobileOpen(false)}
-                className="rounded-xl px-3.5 py-2.5 text-[15px] font-semibold text-on-surface hover:bg-surface"
-              >
-                Find a Home
-              </Link>
-              <Link
-                href="/community"
-                onClick={() => setMobileOpen(false)}
-                className="rounded-xl px-3.5 py-2.5 text-[15px] font-semibold text-on-surface hover:bg-surface"
-              >
-                Student Community
-              </Link>
-              <Link
-                href="/how-it-works"
-                onClick={() => setMobileOpen(false)}
-                className="rounded-xl px-3.5 py-2.5 text-[15px] font-semibold text-on-surface hover:bg-surface"
-              >
-                How It Works
-              </Link>
-              <Link
-                href="/landlords"
-                onClick={() => setMobileOpen(false)}
-                className="rounded-xl px-3.5 py-2.5 text-[15px] font-semibold text-on-surface hover:bg-surface"
-              >
-                For Landlords
-              </Link>
-              <Link
-                href="/help"
-                onClick={() => setMobileOpen(false)}
-                className="rounded-xl px-3.5 py-2.5 text-[15px] font-semibold text-on-surface hover:bg-surface"
-              >
-                Help &amp; FAQ
-              </Link>
+              {[
+                { href: '/accommodation', label: 'Find a Home' },
+                { href: '/community', label: 'Student Community' },
+                { href: '/landlords', label: 'For Landlords' },
+                { href: '/how-it-works', label: 'How It Works' },
+                { href: '/help', label: 'Help & FAQ' },
+              ].map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-xl px-3.5 py-2.5 text-[15px] font-semibold text-on-surface hover:bg-surface"
+                >
+                  {item.label}
+                </Link>
+              ))}
             </div>
 
             {currentUser && roleMeta ? (
