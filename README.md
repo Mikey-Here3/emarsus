@@ -8,7 +8,7 @@ A two-sided student living marketplace connecting international and exchange stu
 3. **Admin & Operations (`/admin`)** — Role-separated staff portals (`MODERATOR`, `SUPPORT`, `FINANCE` [gated], `SUPER_ADMIN`) for provider verification, listing moderation, booking oversight, support cases, platform settings, and immutable audit logs.
 
 ## Technology Stack
-- **Frontend & Backend:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4
+- **Frontend & Backend:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v400 
 - **Design System:** Spotahome Light (`#fb6e44`, `#dfeefa`, `#ffffff`, `#f5f5f5`, `#0d0d0d`, `#d9d9d9`, light display + Poppins)
 - **Motion:** GSAP (`ScrollTrigger`) + Framer Motion cubic-spline transitions (`prefers-reduced-motion` compliant)
 - **Database & ORM:** PostgreSQL + Prisma ORM (with `FOR UPDATE` locking + PostgreSQL `EXCLUDE USING gist` concurrency protection)
