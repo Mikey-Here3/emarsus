@@ -615,11 +615,20 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
         </div>
       </div>
 
-      {/* Full-Width Architectural Editorial Mega-Panel (Renders cleanly flush across viewport) */}
+      {/* Live European Blue -> Gold Scroll Progress Hairline */}
+      <div className="h-[2px] w-full bg-[#172B4D]/5">
+        <div
+          aria-hidden="true"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+          className="h-full w-full origin-left bg-gradient-to-r from-[#003399] via-[#286C59] to-[#FFCC00] transition-transform duration-100"
+        />
+      </div>
+
+      {/* Full-Width Architectural Editorial Mega-Panel — Absolutely Positioned Overlay (Zero Layout Shift) */}
       {activeOpenGroup && activeOpenGroup.children ? (
         <div
           role="menu"
-          className="hidden w-full border-t border-[#172B4D]/10 bg-[#FBF9F4] shadow-[0_28px_64px_rgba(23,43,77,0.14)] lg:block"
+          className="absolute top-full right-0 left-0 z-50 hidden w-full border-t border-[#172B4D]/10 bg-[#FBF9F4]/98 backdrop-blur-xl shadow-[0_28px_64px_rgba(23,43,77,0.16)] lg:block"
         >
           <div className="mx-auto grid max-w-[1320px] grid-cols-12 gap-8 px-12 py-8">
             {/* Editorial Serif Intro Column */}
@@ -670,15 +679,6 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
           </div>
         </div>
       ) : null}
-
-      {/* Live European Blue -> Gold Scroll Progress Hairline */}
-      <div className="h-[2px] w-full bg-[#172B4D]/5">
-        <div
-          aria-hidden="true"
-          style={{ transform: `scaleX(${scrollProgress})` }}
-          className="h-full w-full origin-left bg-gradient-to-r from-[#003399] via-[#286C59] to-[#FFCC00] transition-transform duration-100"
-        />
-      </div>
 
       {/* Full-Height Mobile Luxury Editorial Drawer */}
       {mobileOpen ? (
