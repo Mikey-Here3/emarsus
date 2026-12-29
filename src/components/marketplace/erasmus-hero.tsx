@@ -218,7 +218,7 @@ export function ErasmusHero() {
                     setCheckOut(d.toISOString().slice(0, 10));
                   }
                 }}
-                className="mt-1.5 h-12 w-full rounded-xl border border-outline bg-[#F6F4EC]/70 px-3.5 text-[16px] font-medium text-[#172B4D] transition-colors focus:border-[#003399] focus:bg-white focus:outline-none sm:text-[14px]"
+                className="mt-1.5 h-12 w-full min-w-0 max-w-full rounded-xl border border-outline bg-[#F6F4EC]/70 px-3 text-[16px] font-medium text-[#172B4D] transition-colors focus:border-[#003399] focus:bg-white focus:outline-none sm:px-3.5 sm:text-[14px]"
               />
             </div>
 
@@ -237,7 +237,7 @@ export function ErasmusHero() {
                 min={checkIn || minDate}
                 value={checkOut}
                 onChange={(e) => setCheckOut(e.target.value)}
-                className="mt-1.5 h-12 w-full rounded-xl border border-outline bg-[#F6F4EC]/70 px-3.5 text-[16px] font-medium text-[#172B4D] transition-colors focus:border-[#003399] focus:bg-white focus:outline-none sm:text-[14px]"
+                className="mt-1.5 h-12 w-full min-w-0 max-w-full rounded-xl border border-outline bg-[#F6F4EC]/70 px-3 text-[16px] font-medium text-[#172B4D] transition-colors focus:border-[#003399] focus:bg-white focus:outline-none sm:px-3.5 sm:text-[14px]"
               />
             </div>
 

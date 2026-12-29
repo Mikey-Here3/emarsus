@@ -47,13 +47,13 @@ export function PersistentShortcuts() {
   }
 
   return (
-    <div className="fixed right-3 bottom-3 z-40 flex flex-col items-end gap-2 sm:right-5 sm:bottom-5">
+    <div className="pointer-events-none fixed right-3 bottom-3 left-3 z-30 flex flex-col items-end gap-2 sm:left-auto sm:right-5 sm:bottom-5">
       {/* Compact Enquiry Panel — Mobile Audited (16px inputs, 44px tap targets) */}
       {open ? (
         <div
           role="dialog"
           aria-label={vb.shortcutFindHome}
-          className="mb-1 w-[min(350px,calc(100vw-24px))] rounded-2xl border border-outline bg-neutral p-5 shadow-[0_20px_50px_rgba(23,43,77,0.18)]"
+          className="pointer-events-auto mb-1 w-full max-w-[350px] rounded-2xl border border-outline bg-neutral p-4 shadow-[0_20px_50px_rgba(23,43,77,0.18)] sm:p-5"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -158,24 +158,24 @@ export function PersistentShortcuts() {
       ) : null}
 
       {/* Two Compact Floating Shortcut Pills */}
-      <div className="flex flex-wrap justify-end gap-2">
+      <div className="pointer-events-auto flex flex-wrap justify-end gap-2">
         <button
           type="button"
           onClick={() => {
             setOpen((v) => !v);
             setError(null);
           }}
-          className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-3.5 text-[12px] font-semibold text-white shadow-[0_8px_22px_rgba(40,108,89,0.28)] transition-colors hover:bg-primary-hover sm:h-11 sm:px-4.5 sm:text-[13px] cursor-pointer"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-3.5 text-[12px] font-semibold text-white shadow-[0_8px_22px_rgba(40,108,89,0.28)] transition-colors hover:bg-primary-hover sm:h-11 sm:gap-2 sm:px-4.5 sm:text-[13px] cursor-pointer"
         >
-          <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <Home className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
           <span>{vb.shortcutFindHome}</span>
         </button>
 
         <Link
           href="/community"
-          className="inline-flex h-10 items-center gap-2 rounded-full border border-[#003399]/25 bg-[#003399] px-3.5 text-[12px] font-semibold text-white shadow-[0_8px_22px_rgba(0,51,153,0.25)] transition-colors hover:bg-[#002673] sm:h-11 sm:px-4.5 sm:text-[13px]"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#003399]/25 bg-[#003399] px-3.5 text-[12px] font-semibold text-white shadow-[0_8px_22px_rgba(0,51,153,0.25)] transition-colors hover:bg-[#002673] sm:h-11 sm:gap-2 sm:px-4.5 sm:text-[13px]"
         >
-          <Users className="h-4 w-4 shrink-0 text-[#FFCC00]" aria-hidden="true" />
+          <Users className="h-3.5 w-3.5 shrink-0 text-[#FFCC00] sm:h-4 sm:w-4" aria-hidden="true" />
           <span className="hidden sm:inline">{vb.shortcutCommunity}</span>
           <span className="sm:hidden">{vb.shortcutCommunityShort}</span>
         </Link>

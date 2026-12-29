@@ -202,7 +202,7 @@ export function MarkerHighlight({
   className?: string;
 }) {
   return (
-    <span className={cn('relative inline-block whitespace-nowrap px-1', className)}>
+    <span className={cn('relative inline-block px-1 sm:whitespace-nowrap', className)}>
       <span
         aria-hidden="true"
         className="pointer-events-none absolute right-0 bottom-[0.08em] left-0 h-[0.38em] rounded-sm bg-[#FFCC00]/65 transition-all duration-500"

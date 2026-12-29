@@ -473,18 +473,19 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
   }
 
   return (
-    <header
-      ref={headerRef}
-      onMouseLeave={() => setOpenMenuId(null)}
-      className={`sticky top-0 z-40 w-full border-b border-[#172B4D]/10 bg-[#FBF9F4]/95 text-[#172B4D] backdrop-blur-xl transition-shadow duration-300 ${
-        scrolled ? 'shadow-[0_12px_36px_rgba(23,43,77,0.08)]' : ''
-      }`}
-    >
-      {/* Top Razor-Thin European Blue Signature Hairline */}
-      <div className="h-[3px] w-full bg-[#003399]" />
+    <>
+      <header
+        ref={headerRef}
+        onMouseLeave={() => setOpenMenuId(null)}
+        className={`sticky top-0 z-40 w-full border-b border-[#172B4D]/10 bg-[#FBF9F4]/95 text-[#172B4D] backdrop-blur-xl transition-shadow duration-300 ${
+          scrolled ? 'shadow-[0_12px_36px_rgba(23,43,77,0.08)]' : ''
+        }`}
+      >
+        {/* Top Razor-Thin European Blue Signature Hairline */}
+        <div className="h-[3px] w-full bg-[#003399]" />
 
-      {/* Full-Width Left-to-Right Editorial Bar */}
-      <div className="flex h-[74px] w-full items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+        {/* Full-Width Left-to-Right Editorial Bar */}
+        <div className="flex h-[64px] w-full items-center justify-between gap-3 px-4 sm:h-[74px] sm:gap-4 sm:px-8 lg:px-12">
         {/* Far Left: Sculpted Brand Crest */}
         <Link
           href="/"
@@ -679,10 +680,11 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
           </div>
         </div>
       ) : null}
+      </header>
 
-      {/* Full-Height Mobile Luxury Editorial Drawer */}
+      {/* Full-Height Mobile Luxury Editorial Drawer — Sibling outside <header> so backdrop-blur never traps position:fixed */}
       {mobileOpen ? (
-        <div className="fixed inset-x-0 top-[79px] bottom-0 z-50 overflow-y-auto bg-[#FBF9F4] px-5 py-6 text-[#172B4D] shadow-2xl lg:hidden">
+        <div className="fixed inset-x-0 top-[69px] bottom-0 z-50 overflow-y-auto bg-[#FBF9F4] px-4 py-6 text-[#172B4D] shadow-2xl sm:top-[79px] sm:px-6 lg:hidden">
           <div className="mx-auto max-w-lg space-y-6 pb-12">
             <div className="divide-y divide-[#172B4D]/10">
               {[
@@ -795,6 +797,6 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
           </div>
         </div>
       ) : null}
-    </header>
+    </>
   );
 }
