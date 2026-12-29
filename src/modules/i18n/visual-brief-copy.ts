@@ -168,7 +168,7 @@ export const VISUAL_BRIEF_COPY: Record<LanguageCode, VisualBriefCopy> = {
     monthsUnit: 'months',
     ctaFindMyHome: 'Find my home',
 
-    featuredTitlePrefix: 'Find a place to',
+    featuredTitlePrefix: 'Find a safe student place to',
     featuredTitleAccent: 'call home',
     featuredSub: 'Featured student accommodation',
     featuredBrowseAll: 'Browse all accommodation',
@@ -289,7 +289,7 @@ export const VISUAL_BRIEF_COPY: Record<LanguageCode, VisualBriefCopy> = {
     monthsUnit: 'mies.',
     ctaFindMyHome: 'Znajdź mój dom',
 
-    featuredTitlePrefix: 'Znajdź miejsce, które',
+    featuredTitlePrefix: 'Znajdź bezpieczne miejsce studenckie, które',
     featuredTitleAccent: 'nazwiesz domem',
     featuredSub: 'Polecane zakwaterowanie studenckie',
     featuredBrowseAll: 'Zobacz wszystkie oferty',
@@ -408,7 +408,7 @@ export const VISUAL_BRIEF_COPY: Record<LanguageCode, VisualBriefCopy> = {
     monthsUnit: 'Monate',
     ctaFindMyHome: 'Mein Zuhause finden',
 
-    featuredTitlePrefix: 'Finde einen Ort zum',
+    featuredTitlePrefix: 'Finde einen sicheren Studentenort zum',
     featuredTitleAccent: 'Zuhausesein',
     featuredSub: 'Ausgewählte Studentenunterkünfte',
     featuredBrowseAll: 'Alle Unterkünfte ansehen',
@@ -527,8 +527,8 @@ export const VISUAL_BRIEF_COPY: Record<LanguageCode, VisualBriefCopy> = {
     monthsUnit: 'meses',
     ctaFindMyHome: 'Buscar mi hogar',
 
-    featuredTitlePrefix: 'Encuentra un lugar para',
-    featuredTitleAccent: 'llamar hogar',
+    featuredTitlePrefix: 'Encuentra un hogar estudiantil seguro para',
+    featuredTitleAccent: 'sentirte en casa',
     featuredSub: 'Alojamiento estudiantil destacado',
     featuredBrowseAll: 'Ver todos los alojamientos',
     viewDetails: 'Ver detalles',

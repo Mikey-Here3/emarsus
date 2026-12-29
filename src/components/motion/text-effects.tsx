@@ -83,6 +83,70 @@ export function SplitFlapText({
 }
 
 /**
+ * 2. Typewriter — Smoothly types out and cycles through phrases one by one with a blinking cursor.
+ * Renders the first phrase immediately on SSR so there is zero blank state before hydration.
+ */
+export function TypewriterText({
+  phrases,
+  typingSpeed = 58,
+  deletingSpeed = 32,
+  pauseMs = 1900,
+  className,
+}: {
+  phrases: readonly string[];
+  typingSpeed?: number;
+  deletingSpeed?: number;
+  pauseMs?: number;
+  className?: string;
+}) {
+  const [phraseIdx, setPhraseIdx] = useState(0);
+  const [text, setText] = useState(phrases[0] ?? '');
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || phrases.length === 0) {
+      setText(phrases[0] ?? '');
+      return;
+    }
+
+    const current = phrases[phraseIdx % phrases.length] ?? '';
+    let timeoutId: number;
+
+    if (!deleting && text === current) {
+      timeoutId = window.setTimeout(() => setDeleting(true), pauseMs);
+    } else if (deleting && text === '') {
+      setDeleting(false);
+      setPhraseIdx((idx) => (idx + 1) % phrases.length);
+      return;
+    } else {
+      timeoutId = window.setTimeout(
+        () => {
+          setText((prev) =>
+            deleting ? current.slice(0, Math.max(0, prev.length - 1)) : current.slice(0, prev.length + 1),
+          );
+        },
+        deleting ? deletingSpeed : typingSpeed,
+      );
+    }
+
+    return () => window.clearTimeout(timeoutId);
+  }, [text, deleting, phraseIdx, phrases, typingSpeed, deletingSpeed, pauseMs]);
+
+  return (
+    <span className={cn('inline-flex items-baseline', className)}>
+      <span>{text}</span>
+      <span
+        aria-hidden="true"
+        className="ml-0.5 inline-block h-[1em] w-[2.5px] translate-y-[0.1em] animate-pulse bg-[#003399]"
+      />
+    </span>
+  );
+}
+
+/**
  * 4. Mask Rise — Words rise smoothly out of a clip-path mask on mount.
  * Defaults to visible on SSR so text is never stuck invisible.
  */

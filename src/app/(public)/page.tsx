@@ -3,9 +3,12 @@ import Link from 'next/link';
 import {
   ArrowRight,
   CheckCircle2,
+  Clock,
   Euro,
+  FileCheck2,
   Globe,
   Headphones,
+  Lock,
   ShieldCheck,
 } from 'lucide-react';
 import { VBT } from '@/components/i18n/vbt';
@@ -21,6 +24,33 @@ import { Container } from '@/components/ui/card';
 import { PublicListingService } from '@/server/services/public-listing.service';
 
 export const dynamic = 'force-dynamic';
+
+const TENANT_PROTECTION_PILLARS = [
+  {
+    icon: ShieldCheck,
+    title: 'Manual host & listing review',
+    body: 'Every landlord and property is reviewed before publication so unverified listings never appear publicly.',
+    accent: 'text-[#003399] bg-[#EAF0F8]',
+  },
+  {
+    icon: Clock,
+    title: 'Exclusive reservation hold',
+    body: 'Once a landlord accepts your request, the room is held exclusively for you so no one else can double-book your dates.',
+    accent: 'text-[#286C59] bg-[#E6F2EE]',
+  },
+  {
+    icon: FileCheck2,
+    title: 'Locked price breakdown',
+    body: 'Rent, utilities, and security deposit are itemized upfront and saved as an immutable snapshot on confirmation.',
+    accent: 'text-[#003399] bg-[#EAF0F8]',
+  },
+  {
+    icon: Lock,
+    title: 'Privacy-first documentation',
+    body: 'No passport scans or PESEL uploads required on-platform, and private street addresses remain protected until confirmed.',
+    accent: 'text-[#286C59] bg-[#E6F2EE]',
+  },
+];
 
 const HOW_IT_WORKS_STEPS = [
   {
@@ -81,11 +111,108 @@ export default async function HomePage() {
 
   return (
     <div className="bg-neutral">
-      {/* 02 · Hero Section */}
+      {/* 01 · Hero Section */}
       <ErasmusHero />
 
-      {/* 03 · Featured Listings */}
+      {/* 02 · Tenant Protection (Directly below Hero) */}
       <section className="bg-neutral py-14 sm:py-20">
+        <Container>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <h2 className="font-heading text-[28px] font-bold tracking-tight text-[#172B4D] sm:text-[38px]">
+                <MarkerHighlight>Tenant Protection</MarkerHighlight> built into every stay
+              </h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-secondary">
+                Practical safeguards that protect international students from unverified listings,
+                double-booked rooms, and unexpected charges.
+              </p>
+            </div>
+            <Link
+              href="/guarantee"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-outline bg-white px-4 py-2 text-[13px] font-semibold text-[#003399] transition-colors hover:border-[#003399] hover:bg-[#003399] hover:text-white"
+            >
+              <span>Learn about protection</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {TENANT_PROTECTION_PILLARS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <SpotlightSurface
+                  key={item.title}
+                  className="rounded-2xl border border-outline bg-[#F6F4EC]/55 p-6 transition-all hover:border-[#003399]/35"
+                >
+                  <span
+                    className={`flex h-10 w-10 items-center justify-center rounded-xl ${item.accent}`}
+                  >
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-4 font-heading text-[17px] font-semibold text-[#172B4D]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-secondary">{item.body}</p>
+                </SpotlightSurface>
+              );
+            })}
+          </div>
+        </Container>
+      </section>
+
+      {/* 03 · How ErasmusHousing Works — Shifted up directly below Tenant Protection */}
+      <section className="border-t border-outline bg-[#F6F4EC] py-14 sm:py-20">
+        <Container>
+          <div className="max-w-2xl">
+            <h2 className="font-heading text-[28px] font-bold tracking-tight text-[#172B4D] sm:text-[38px]">
+              <VBT k="howTitlePrefix" />{' '}
+              <MarkerHighlight>
+                <VBT k="howTitleAccent" />
+              </MarkerHighlight>
+            </h2>
+            <p className="mt-2 text-[15px] text-secondary">
+              <VBT k="howSub" />
+            </p>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {HOW_IT_WORKS_STEPS.map((step) => (
+              <SpotlightSurface
+                key={step.codeKey}
+                className="flex flex-col rounded-2xl border border-outline bg-neutral transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(23,43,77,0.08)]"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface">
+                  <Image
+                    src={step.image}
+                    alt={step.alt}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover transition-transform duration-700 hover:scale-105"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col p-6">
+                  <p className="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#003399]">
+                    <VBT k={step.codeKey} />
+                  </p>
+                  <h3 className="mt-2 font-heading text-[20px] font-semibold text-[#172B4D]">
+                    <VBT k={step.titleKey} />
+                  </h3>
+                  <p className="mt-2 text-[14px] leading-relaxed text-secondary">
+                    <VBT k={step.bodyKey} />
+                  </p>
+                </div>
+              </SpotlightSurface>
+            ))}
+          </div>
+
+          <p className="mt-7 font-heading text-[15px] font-semibold text-[#286C59]">
+            <VBT k="howClosing" />
+          </p>
+        </Container>
+      </section>
+
+      {/* 04 · Featured Listings ("Find a safe student place to call home") */}
+      <section className="border-t border-outline bg-neutral py-14 sm:py-20">
         <Container>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -124,66 +251,15 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* 04 · Student Community */}
+      {/* 05 · Erasmus Student Community */}
       <section className="border-t border-outline bg-[#F6F4EC] py-14 sm:py-20">
         <Container>
           <CommunityPreview />
         </Container>
       </section>
 
-      {/* 05 · How ErasmusHousing Works */}
+      {/* 06 · Trust and Benefits (Final Homepage Section) */}
       <section className="border-t border-outline bg-neutral py-14 sm:py-20">
-        <Container>
-          <div className="max-w-2xl">
-            <h2 className="font-heading text-[28px] font-bold tracking-tight text-[#172B4D] sm:text-[38px]">
-              <VBT k="howTitlePrefix" />{' '}
-              <MarkerHighlight>
-                <VBT k="howTitleAccent" />
-              </MarkerHighlight>
-            </h2>
-            <p className="mt-2 text-[15px] text-secondary">
-              <VBT k="howSub" />
-            </p>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {HOW_IT_WORKS_STEPS.map((step) => (
-              <SpotlightSurface
-                key={step.codeKey}
-                className="flex flex-col rounded-2xl border border-outline bg-[#F6F4EC]/70 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(23,43,77,0.08)]"
-              >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface">
-                  <Image
-                    src={step.image}
-                    alt={step.alt}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover transition-transform duration-700 hover:scale-105"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <p className="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#003399]">
-                    <VBT k={step.codeKey} />
-                  </p>
-                  <h3 className="mt-2 font-heading text-[20px] font-semibold text-[#172B4D]">
-                    <VBT k={step.titleKey} />
-                  </h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-secondary">
-                    <VBT k={step.bodyKey} />
-                  </p>
-                </div>
-              </SpotlightSurface>
-            ))}
-          </div>
-
-          <p className="mt-7 font-heading text-[15px] font-semibold text-[#286C59]">
-            <VBT k="howClosing" />
-          </p>
-        </Container>
-      </section>
-
-      {/* 06 · Trust and Benefits (FINAL Homepage Section — Warm Ivory #F6F4EC) */}
-      <section className="border-t border-outline bg-[#F6F4EC] py-14 sm:py-20">
         <Container>
           <div className="max-w-3xl">
             <h2 className="font-heading text-[28px] font-bold tracking-tight text-[#172B4D] sm:text-[38px]">
@@ -208,7 +284,7 @@ export default async function HomePage() {
               return (
                 <SpotlightSurface
                   key={item.titleKey}
-                  className="rounded-2xl border border-outline bg-neutral p-6 shadow-[0_4px_16px_rgba(23,43,77,0.03)] transition-colors hover:border-[#003399]/30"
+                  className="rounded-2xl border border-outline bg-[#F6F4EC]/55 p-6 shadow-[0_4px_16px_rgba(23,43,77,0.03)] transition-colors hover:border-[#003399]/30"
                 >
                   <div className="flex items-start gap-4">
                     <span

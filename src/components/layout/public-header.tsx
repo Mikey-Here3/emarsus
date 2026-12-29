@@ -325,7 +325,7 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
         { href: '/districts', label: vb.subDistrictsTitle, desc: vb.subDistrictsDesc, icon: Map },
       ],
     },
-    { id: 'community', label: vb.navCommunity, href: '/community' },
+    { id: 'erasmus-community', label: `Erasmus ${vb.navCommunity}`, href: '/community' },
     { id: 'landlords', label: vb.navLandlords, href: '/landlords' },
     {
       id: 'help',
@@ -339,6 +339,7 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
         { href: '/contact', label: vb.subContactTitle, desc: vb.subContactDesc, icon: LifeBuoy },
       ],
     },
+    { id: 'contact-support', label: vb.subContactTitle, href: '/contact' },
   ];
 
   useEffect(() => {
@@ -410,22 +411,37 @@ export function PublicHeader({ currentUser = null }: { currentUser?: HeaderUser 
       }`}
     >
       <div className="mx-auto flex h-[66px] max-w-[1280px] items-center justify-between gap-2 px-4 sm:h-[74px] sm:gap-4 sm:px-8">
-        {/* Left Brand Lockup — Compact on narrow phones, full on desktop */}
+        {/* Left Real Custom Architectural Brand Logo Mark (No text clutter) */}
         <Link
           href="/"
-          className="group inline-flex min-w-0 shrink items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCC00]"
+          aria-label="ErasmusHousing Home"
+          className="group inline-flex shrink-0 items-center rounded-xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCC00]"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFCC00] font-heading text-[14px] font-extrabold tracking-tight text-[#003399] shadow-xs transition-transform duration-200 group-hover:scale-105">
-            EH
-          </span>
-          <span className="flex min-w-0 flex-col leading-none">
-            <span className="truncate font-heading text-[15px] font-bold tracking-[0.04em] text-white sm:text-[18px]">
-              ERASMUS HOUSING
-            </span>
-            <span className="mt-0.5 hidden truncate text-[10px] font-medium tracking-[0.11em] text-white/70 uppercase sm:block">
-              {vb.brandSub}
-            </span>
-          </span>
+          <svg
+            viewBox="0 0 44 44"
+            className="h-10 w-10 transition-transform duration-200 group-hover:scale-105"
+            aria-hidden="true"
+          >
+            <rect width="44" height="44" rx="12" fill="#FFCC00" />
+            <path
+              d="M9.5 22.5L22 11.5L34.5 22.5"
+              stroke="#003399"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            />
+            <path
+              d="M14 21.5V32.5H30V21.5"
+              stroke="#003399"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            />
+            <rect x="19.5" y="25" width="5" height="7.5" rx="1.2" fill="#286C59" />
+            <circle cx="22" cy="18.2" r="1.9" fill="#003399" />
+          </svg>
         </Link>
 
         {/* Center Primary Navigation (Desktop) */}
